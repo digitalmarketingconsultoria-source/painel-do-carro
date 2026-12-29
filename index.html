@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a1020">
+<title>Painel do carro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0a1020;--p1:#121b30;--p2:#1a2540;--p3:#24314f;--tx:#f3f5fa;--mu:#b4bfd6;--gold:#e0b23a;--gold2:#f2c94c;--gtx:#1a1300;--blue:#7cc4ff;--red:#ff6b6b;--green:#5ee38b;--rail:96px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:12px 14px;width:100%}
+input::placeholder{color:#8f9ab3}
+#app{display:flex;height:100%}
+#rail{width:var(--rail);background:#070c18;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;border-right:1px solid #18223a;flex:none}
+#rail button{width:78px;height:70px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mu)}
+#rail button span{font-size:28px;line-height:1}
+#rail button.on{background:var(--p2);color:var(--gold2)}
+#rail .sp{flex:1}
+#rclock{font-size:20px;font-weight:700;color:var(--tx);padding:6px 0}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;align-items:center;gap:18px;padding:10px 18px;background:var(--p1);border-bottom:1px solid #18223a;flex:none}
+#hora{font-size:34px;font-weight:800;letter-spacing:.5px}
+#data{color:var(--mu);font-size:15px}
+#top .sp{flex:1}
+#clima{font-size:17px;color:var(--tx)}
+#vel{display:flex;align-items:baseline;gap:4px;background:var(--p2);border-radius:14px;padding:6px 12px}
+#vel b{font-size:28px}
+#vel small{color:var(--mu)}
+.view{flex:1;display:none;overflow:auto;padding:16px 18px 24px}
+.view.on{display:block}
+h2{margin:4px 0 12px;font-size:22px}
+h3{margin:18px 0 8px;font-size:17px;color:var(--gold2)}
+.muted{color:var(--mu)}
+.card{background:var(--p1);border:1px solid #1f2b47;border-radius:20px;padding:16px}
+.btn{background:var(--gold);color:var(--gtx);font-weight:700;border-radius:14px;padding:12px 18px;font-size:16px}
+.btn:active{background:var(--gold2)}
+.btn2{background:var(--p2);color:var(--tx);border:1px solid var(--p3);border-radius:14px;padding:12px 16px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* Início */
+#home{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+#goMap{display:flex;align-items:center;gap:16px;cursor:pointer;min-height:120px}
+#goMap .ic{width:72px;height:72px;font-size:38px}
+#goMap b{font-size:24px}
+#favs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.wx b{font-size:40px}
+.wx .d{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--mu)}
+/* Apps */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.tile{position:relative;background:var(--p1);border:1px solid #1f2b47;border-radius:20px;padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:140px}
+.tile:active{background:var(--p2)}
+.ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.tile .nm{font-weight:700;text-align:center;font-size:16px;line-height:1.2}
+.bd{font-size:12px;border-radius:999px;padding:3px 9px;font-weight:600}
+.bd.carro{background:rgba(224,178,58,.18);color:var(--gold2);border:1px solid var(--gold)}
+.bd.celular{background:rgba(124,196,255,.14);color:var(--blue);border:1px solid #4d8fc4}
+.bd.perguntar{background:rgba(255,255,255,.08);color:var(--tx);border:1px solid var(--p3)}
+.dots{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--mu)}
+.dots:active{background:var(--p3)}
+/* Tela do app dentro do painel */
+#v-app{padding:0;display:none;flex-direction:column}
+#v-app.on{display:flex}
+#fbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--p1);border-bottom:1px solid #18223a;flex:none}
+#fbar .t{flex:1;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fbar button{padding:10px 12px;border-radius:12px;background:var(--p2);font-size:15px}
+#fbar button.gold{background:var(--gold);color:var(--gtx);font-weight:700}
+#panes{flex:1;display:flex;min-height:0}
+#panes.rev{flex-direction:row-reverse}
+.pane{flex:1;position:relative;min-width:0;display:none}
+.pane.on{display:block}
+#panes.split #pMap.on{flex:1.25}
+#panes.split .pane.on+.pane.on{border-left:3px solid #070c18}
+#panes.split.rev .pane.on+.pane.on{border-left:0;border-right:3px solid #070c18}
+.pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0d1426}
+.hint{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(7,12,24,.92);border:1px solid var(--p3);border-radius:14px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center}
+.hint span{flex:1}
+/* Mídia */
+#player{display:flex;align-items:center;gap:16px}
+#pBtn{width:84px;height:84px;border-radius:50%;background:var(--gold);color:var(--gtx);font-size:36px;flex:none}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:var(--p1);border:1px solid #1f2b47;border-radius:16px;padding:12px 14px}
+.it .n{flex:1;font-size:17px;font-weight:600}
+.it .n small{display:block;font-weight:400;color:var(--mu);font-size:13px;word-break:break-all}
+.it button.go{background:var(--gold);color:var(--gtx);border-radius:12px;padding:10px 14px;font-weight:700}
+.it button.x{color:var(--mu);padding:8px 10px;font-size:18px}
+.it.on{border-color:var(--gold)}
+input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
+/* Ajustes */
+.opt{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--p1);border:1px solid #1f2b47;border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.opt .l{flex:1}
+.opt .l small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.sw{width:62px;height:34px;border-radius:999px;background:var(--p3);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#dfe5f2;transition:left .15s}
+.sw.on{background:var(--gold)}
+.sw.on::after{left:32px;background:#1a1300}
+.seg{display:flex;background:var(--p2);border-radius:12px;padding:3px;gap:3px}
+.seg button{padding:9px 12px;border-radius:10px;font-size:14px;color:var(--mu)}
+.seg button.on{background:var(--gold);color:var(--gtx);font-weight:700}
+.guide{background:var(--p1);border:1px solid #1f2b47;border-radius:16px;padding:14px 16px;line-height:1.5}
+.guide p{margin:6px 0}
+.guide b{color:var(--gold2)}
+/* Janela de opções */
+#sheet{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet.on{display:flex}
+#sbox{background:var(--p1);border:1px solid var(--p3);border-radius:22px 22px 0 0;width:min(640px,100%);max-height:88%;overflow:auto;padding:18px 18px 24px}
+#sbox h2{display:flex;align-items:center;gap:12px}
+#sbox .ic{width:48px;height:48px;font-size:26px}
+.lbl{font-size:14px;color:var(--mu);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:8px 12px;font-size:20px}
+.chips button.on{border-color:var(--gold);background:rgba(224,178,58,.18)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#f3f5fa;color:#0a1020;font-weight:600;padding:12px 18px;border-radius:14px;display:none;z-index:30;max-width:90%}
+@media (orientation:portrait){
+  #app{flex-direction:column-reverse}
+  #rail{width:100%;height:76px;flex-direction:row;justify-content:space-around;padding:4px;border-right:0;border-top:1px solid #18223a}
+  #rail button{width:60px;height:64px;font-size:11px}
+  #rail button span{font-size:24px}
+  #rail .sp,#rclock{display:none}
+  #home{grid-template-columns:1fr}
+  #hora{font-size:28px}
+  #panes.split{flex-direction:column}
+  #panes.split.rev{flex-direction:column-reverse}
+  #panes.split .pane.on+.pane.on{border-left:0;border-top:3px solid #070c18}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="rail">
+    <div id="rclock">--:--</div>
+    <button data-v="inicio" class="on"><span>🏠</span>Início</button>
+    <button data-v="mapa"><span>🧭</span>Navegar</button>
+    <button data-v="midia"><span>🎵</span>Mídia</button>
+    <button data-v="tel"><span>📞</span>Telefone</button>
+    <button data-v="apps"><span>▦</span>Apps</button>
+    <div class="sp"></div>
+    <button data-v="aj"><span>⚙️</span>Ajustes</button>
+  </nav>
+  <main>
+    <header id="top">
+      <div id="hora">--:--</div>
+      <div id="data"></div>
+      <div class="sp"></div>
+      <div id="clima" class="muted">Clima…</div>
+      <div id="vel"><b id="velN">--</b><small>km/h</small></div>
+    </header>
+
+    <section id="v-inicio" class="view on">
+      <div id="home">
+        <div id="goMap" class="card"><div class="ic" style="background:#1f6feb">🧭</div><div style="flex:1"><div class="muted">Navegação principal</div><b>Radar &amp; Rota</b><div class="muted">Para onde vamos? Rotas com alerta de radares.</div></div><span class="btn">Abrir ▶</span></div>
+        <div class="card wx" id="wxCard"><div class="muted">Clima agora</div><b id="wxT">--°</b> <span id="wxD"></span><div class="d" id="wxX"></div></div>
+        <div id="favs"></div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between"><div><div class="muted">Rádio</div><b id="homeRadio" style="font-size:18px">Nenhuma tocando</b></div><button class="btn" id="homePlay">▶ Tocar</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-app" class="view">
+      <div id="fbar">
+        <button id="fBack" class="gold">◀ Painel</button>
+        <div class="t" id="fTit"></div>
+        <button id="fSplit">⇆ Dividir</button>
+        <button id="fPhone">📱 No celular</button>
+        <button id="fClose">✕</button>
+      </div>
+      <div id="panes">
+        <div class="pane" id="pMap"><iframe id="frMap" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe></div>
+        <div class="pane" id="pApp"><iframe id="frApp" title="App" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe>
+          <div class="hint" id="fHint"><span>Se a tela ficar em branco, este site não deixa abrir dentro do painel.</span><button class="btn" id="fHintGo">Abrir no celular</button><button class="btn2" id="fHintX">Ok</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-midia" class="view">
+      <h2>Mídia</h2>
+      <div class="card" id="player">
+        <button id="pBtn">▶</button>
+        <div style="flex:1;min-width:0">
+          <div class="muted">Tocando agora</div>
+          <div id="pNome" style="font-size:20px;font-weight:700">Escolha uma rádio abaixo</div>
+          <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="flex:1"><span class="muted">🔊</span></div>
+        </div>
+      </div>
+      <h3>Minhas rádios</h3>
+      <div class="list" id="radios"></div>
+      <div class="card" style="margin-top:10px">
+        <div class="lbl" style="margin-top:0">Adicionar rádio</div>
+        <div class="row"><input id="rNome" placeholder="Nome (ex.: Rádio da paróquia)" style="flex:1;min-width:180px"><input id="rUrl" placeholder="Link da transmissão (.mp3, .aac ou /stream)" style="flex:2;min-width:220px"><button class="btn" id="rAdd">Adicionar</button></div>
+        <div class="muted" style="font-size:13px;margin-top:8px">O link de transmissão costuma estar no site da rádio, no botão "Ouvir ao vivo". O som sai pelo Bluetooth do carro quando o celular está pareado.</div>
+      </div>
+      <h3>Apps de música</h3>
+      <div class="grid" id="musicApps"></div>
+    </section>
+
+    <section id="v-tel" class="view">
+      <h2>Telefone</h2>
+      <div class="row"><button class="btn" id="tDial">📞 Abrir o discador do celular</button></div>
+      <h3>Favoritos</h3>
+      <div class="list" id="contatos"></div>
+      <div class="card" style="margin-top:10px">
+        <div class="lbl" style="margin-top:0">Adicionar favorito</div>
+        <div class="row"><input id="cNome" placeholder="Nome" style="flex:1;min-width:160px"><input id="cNum" placeholder="Número com DDD" inputmode="tel" style="flex:1;min-width:160px"><button class="btn" id="cAdd">Adicionar</button></div>
+        <div class="muted" style="font-size:13px;margin-top:8px">Os favoritos ficam guardados só neste aparelho. Ao tocar, a ligação abre no discador do celular.</div>
+      </div>
+    </section>
+
+    <section id="v-apps" class="view">
+      <div class="row" style="justify-content:space-between"><h2>Apps</h2><button class="btn" id="aNew">+ Adicionar app</button></div>
+      <p class="muted" style="margin-top:0">Toque para abrir. Toque em ⋮ para escolher onde cada app abre: <span class="bd carro">No carro</span> abre dentro do painel, <span class="bd celular">No celular</span> abre o app do celular, <span class="bd perguntar">Perguntar</span> pergunta a cada vez.</p>
+      <div class="grid" id="apps"></div>
+    </section>
+
+    <section id="v-aj" class="view">
+      <h2>Ajustes</h2>
+      <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
+      <div class="opt"><div class="l">Lado do mapa na tela dividida</div><div class="seg" data-k="lado"><button data-v="esq">Esquerda</button><button data-v="dir">Direita</button></div></div>
+      <div class="opt"><div class="l">Velocímetro no topo<small>Usa o GPS do celular.</small></div><div class="sw" data-k="vel"></div></div>
+      <div class="opt"><div class="l">Manter a tela acesa</div><div class="sw" data-k="acesa"></div></div>
+      <div class="opt"><div class="l">Abrir direto no mapa<small>Ao abrir o painel, já mostra o Radar &amp; Rota.</small></div><div class="sw" data-k="abreMapa"></div></div>
+      <div class="opt"><div class="l">Relógio</div><div class="seg" data-k="h24"><button data-v="1">24 horas</button><button data-v="0">12 horas</button></div></div>
+      <div class="opt"><div class="l">Restaurar os apps padrão<small>Volta a lista original de apps (rádios e contatos continuam).</small></div><button class="btn2" id="ajReset">Restaurar</button></div>
+
+      <h3>Como usar no carro</h3>
+      <div class="guide">
+        <p><b>Som pelo Bluetooth:</b> com o celular pareado ao carro, a voz do Radar &amp; Rota, as rádios e as ligações já saem pelos alto-falantes. O painel não precisa de configuração para isso.</p>
+        <p><b>Na tela do carro (espelhamento):</b> se a sua central multimídia tem espelhamento de tela (aparece como "Espelhamento", "Screen Mirroring", "Miracast", "MirrorLink" ou num app que vem com a central, como AutoLink, EasyConnection ou Carlinkit), ligue o espelhamento e abra este painel no celular deitado. Tudo que estiver no celular aparece na tela do carro.</p>
+        <p><b>Se o carro só tem Android Auto:</b> o Android Auto mostra apenas apps aprovados da Play Store, então este painel não aparece nele. Use o painel no celular, no suporte, e o som continua pelo carro.</p>
+        <p><b>Abrir sozinho ao entrar no carro:</b> depois de adicionar o painel à tela inicial, dá para tentar nas rotinas do celular (em Samsung, "Modos e rotinas") uma regra: quando conectar ao Bluetooth do carro, abrir o atalho do Painel do carro.</p>
+        <p><b>No carro x No celular:</b> "No carro" abre o app aqui dentro do painel, ao lado do mapa se a tela dividida estiver ligada. "No celular" abre o app instalado no celular. Apps como WhatsApp, Spotify, Waze e Google Maps só abrem no celular, porque não deixam ser mostrados dentro de outra tela.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="sheet"><div id="sbox"></div></div>
+<div id="toast"></div>
+<audio id="aud" preload="none"></audio>
+
+<script>
+var MAPA_URL='https://digitalmarketingconsultoria-source.github.io/radar-e-rota/';
+var ORACOES_URL='https://script.google.com/macros/s/AKfycbyUB_1KxY6ITk-8nA_jjyBR4cCxCaijPDZLDxjFInC1N4yvig0_v979Jz3I0FlzcIq_/exec?v=celular';
+var ESTANTE_URL='https://script.google.com/macros/s/AKfycbznFKu9s-uVa4S8MTVNCuvuGacu-5q3dS5lb6N_UkKUMrlCA_AorgZRqtYqTqDBHduo/exec?v=celular';
+var CORES=['#1f6feb','#2ea043','#d29922','#8957e5','#db3b6f','#0f9d9a','#e8590c','#5c6b8a'];
+var EMOJIS=['🗺️','🧭','🎵','📻','📞','💬','📅','🙏','📚','⛽','🅿️','🌦️','🛒','🍽️','🎧','📺','⭐','🚗'];
+function appsPadrao(){return [
+ {id:'mapa',nome:'Radar & Rota',ic:'🧭',cor:'#1f6feb',url:MAPA_URL,embed:true,onde:'carro',fav:true},
+ {id:'radio',nome:'Rádio',ic:'📻',cor:'#d29922',interno:'midia',onde:'carro',fav:true},
+ {id:'tel',nome:'Telefone',ic:'📞',cor:'#2ea043',interno:'tel',onde:'carro',fav:true},
+ {id:'whats',nome:'WhatsApp',ic:'💬',cor:'#25a35a',url:'https://wa.me/',embed:false,onde:'celular',fav:true},
+ {id:'spotify',nome:'Spotify',ic:'🎧',cor:'#1db954',url:'https://open.spotify.com/',embed:false,onde:'celular',fav:true,musica:true},
+ {id:'ytm',nome:'YouTube Music',ic:'🎵',cor:'#e53935',url:'https://music.youtube.com/',embed:false,onde:'celular',musica:true},
+ {id:'gmaps',nome:'Google Maps',ic:'🗺️',cor:'#0f9d9a',url:'https://www.google.com/maps',embed:false,onde:'celular'},
+ {id:'waze',nome:'Waze',ic:'🚗',cor:'#33a3dc',url:'https://waze.com/ul',embed:false,onde:'celular'},
+ {id:'oracoes',nome:'Orações diárias',ic:'🙏',cor:'#8957e5',url:ORACOES_URL,embed:true,onde:'carro',fav:true},
+ {id:'estante',nome:'Tolle Lege',ic:'📚',cor:'#5c6b8a',url:ESTANTE_URL,embed:true,onde:'celular'},
+ {id:'agenda',nome:'Agenda',ic:'📅',cor:'#e8590c',url:'https://calendar.google.com/',embed:false,onde:'celular'}
+];}
+var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1'};
+var GS=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
+function carrega(){try{var l=JSON.parse(localStorage.getItem('pcCfg')||'null');if(l&&l.apps)mescla(l)}catch(e){}var mp=appPor('mapa');if(mp){mp.nome='Radar & Rota';mp.ic='🧭';mp.url=MAPA_URL;mp.embed=true;var ix=CFG.apps.indexOf(mp);if(ix>0){CFG.apps.splice(ix,1);CFG.apps.unshift(mp)}}var es=appPor('estante');if(es&&es.nome==='Minha estante')es.nome='Tolle Lege'}
+function mescla(o){for(var k in o)CFG[k]=o[k]}
+var salvarT;
+function salva(){CFG.ts=Date.now();try{localStorage.setItem('pcCfg',JSON.stringify(CFG))}catch(e){}
+ clearTimeout(salvarT);salvarT=setTimeout(function(){if(GS)GS.withFailureHandler(function(){}).salvarConfig(JSON.stringify(CFG))},800)}
+function sincroniza(){if(!GS)return;GS.withSuccessHandler(function(j){if(!j)return;try{var o=JSON.parse(j);if(o&&o.apps&&(o.ts||0)>(CFG.ts||0)){mescla(o);try{localStorage.setItem('pcCfg',JSON.stringify(CFG))}catch(e){}tudo()}}catch(e){}}).withFailureHandler(function(){}).lerConfig()}
+function appPor(id){for(var i=0;i<CFG.apps.length;i++)if(CFG.apps[i].id===id)return CFG.apps[i]}
+function ondeTxt(a){if(a.interno)return ['carro','No carro'];if(!a.embed)return ['celular','No celular'];return [a.onde,{carro:'No carro',celular:'No celular',perguntar:'Perguntar'}[a.onde]||'No carro']}
+// Navegação entre telas
+var viewAtual='inicio';
+function mostra(v){viewAtual=v;var secs=document.querySelectorAll('.view');for(var i=0;i<secs.length;i++)secs[i].classList.remove('on');$('v-'+v).classList.add('on');
+ var bs=document.querySelectorAll('#rail button');for(var j=0;j<bs.length;j++){var dv=bs[j].getAttribute('data-v');bs[j].classList.toggle('on',dv===v||(v==='app'&&dv==='mapa'&&painelApp===null))}}
+document.querySelectorAll('#rail button').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(v==='mapa'){abrirMapa()}else mostra(v)}});
+// Abrir apps
+var painelApp=null;
+function abrir(a,forca){var onde=forca||(a.interno?'carro':(!a.embed?'celular':a.onde));
+ if(onde==='perguntar'){pergunta(a);return}
+ if(a.interno){mostra(a.interno);return}
+ if(onde==='carro'&&a.embed){noPainel(a)}else{noCelular(a)}}
+function noCelular(a){var u=a.url;if(!u){toast('Este app não tem link');return}
+ var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast('Abrindo '+a.nome+' no celular')}
+function abrirMapa(){var m=appPor('mapa')||appsPadrao()[0];painelApp=null;garanteMapa(m.url);montaPaineis();$('fTit').textContent='Radar & Rota';mostra('app')}
+function garanteMapa(u){var f=$('frMap');if(!f.getAttribute('src'))f.setAttribute('src',u||MAPA_URL)}
+function noPainel(a){if(a.id==='mapa'){abrirMapa();return}
+ painelApp=a;var f=$('frApp');if(f.getAttribute('data-id')!==a.id){f.setAttribute('src',a.url);f.setAttribute('data-id',a.id);$('fHint').style.display=(/script\.google\.com/.test(a.url)?'none':'flex')}
+ if(CFG.split)garanteMapa((appPor('mapa')||{}).url);montaPaineis();$('fTit').textContent=a.nome;mostra('app')}
+function montaPaineis(){var p=$('panes'),dividir=CFG.split&&painelApp;p.classList.toggle('split',!!dividir);p.classList.toggle('rev',CFG.lado==='dir');
+ $('pMap').classList.toggle('on',!painelApp||!!dividir);$('pApp').classList.toggle('on',!!painelApp);
+ $('fSplit').style.display=painelApp?'':'none';$('fSplit').textContent=CFG.split?'⇆ Tela única':'⇆ Dividir'}
+$('fBack').onclick=function(){mostra('inicio')};
+$('fClose').onclick=function(){if(painelApp){painelApp=null;montaPaineis();$('fTit').textContent='Radar & Rota'}else mostra('inicio')};
+$('fSplit').onclick=function(){CFG.split=!CFG.split;salva();if(CFG.split)garanteMapa((appPor('mapa')||{}).url);montaPaineis();marcaAjustes()};
+$('fPhone').onclick=function(){noCelular(painelApp||appPor('mapa')||appsPadrao()[0])};
+$('fHintGo').onclick=function(){if(painelApp)noCelular(painelApp)};
+$('fHintX').onclick=function(){$('fHint').style.display='none'};
+$('goMap').onclick=abrirMapa;
+// Tiles
+function tileHTML(a,comMenu){var o=ondeTxt(a);return '<div class="tile" data-id="'+esc(a.id)+'"><div class="ic" style="background:'+esc(a.cor||'#5c6b8a')+'">'+esc(a.ic||'⭐')+'</div><div class="nm">'+esc(a.nome)+'</div><span class="bd '+o[0]+'">'+o[1]+'</span>'+(comMenu?'<button class="dots" data-m="'+esc(a.id)+'" aria-label="Opções">⋮</button>':'')+'</div>'}
+function ligaTiles(cont){cont.querySelectorAll('.tile').forEach(function(t){var id=t.getAttribute('data-id'),tm=null,longo=false;
+ t.onclick=function(ev){if(ev.target.closest('.dots')){ev.stopPropagation();opcoes(appPor(id));return}if(longo){longo=false;return}var a=appPor(id);if(a)abrir(a)};
+ t.addEventListener('touchstart',function(){longo=false;tm=setTimeout(function(){longo=true;opcoes(appPor(id))},650)},{passive:true});
+ t.addEventListener('touchend',function(){clearTimeout(tm)});t.addEventListener('touchmove',function(){clearTimeout(tm)},{passive:true})})}
+function desenhaApps(){var g=$('apps');g.innerHTML=CFG.apps.map(function(a){return tileHTML(a,true)}).join('');ligaTiles(g);
+ var f=$('favs');var fv=CFG.apps.filter(function(a){return a.fav&&a.id!=='mapa'});f.innerHTML=fv.map(function(a){return tileHTML(a,true)}).join('')+'<div class="tile" id="maisApps"><div class="ic" style="background:#24314f">▦</div><div class="nm">Todos os apps</div></div>';ligaTiles(f);$('maisApps').onclick=function(){mostra('apps')};
+ var m=$('musicApps');m.innerHTML=CFG.apps.filter(function(a){return a.musica}).map(function(a){return tileHTML(a,false)}).join('')||'<div class="muted">Nenhum app de música na lista.</div>';ligaTiles(m)}
+// Janela de opções
+function abreSheet(h){$('sbox').innerHTML=h;$('sheet').classList.add('on')}
+function fechaSheet(){$('sheet').classList.remove('on')}
+$('sheet').onclick=function(e){if(e.target===this)fechaSheet()};
+function pergunta(a){abreSheet('<h2><div class="ic" style="background:'+esc(a.cor)+'">'+esc(a.ic)+'</div>Abrir '+esc(a.nome)+'</h2><div class="row"><button class="btn" id="qC" style="flex:1">🚗 No carro (dentro do painel)</button><button class="btn2" id="qP" style="flex:1">📱 No celular</button></div>');
+ $('qC').onclick=function(){fechaSheet();abrir(a,'carro')};$('qP').onclick=function(){fechaSheet();abrir(a,'celular')}}
+function opcoes(a){if(!a)return;var i=CFG.apps.indexOf(a),h='<h2><div class="ic" style="background:'+esc(a.cor)+'">'+esc(a.ic)+'</div>'+esc(a.nome)+'</h2>';
+ if(a.interno){h+='<p class="muted">Este app é do próprio painel e sempre abre aqui dentro.</p>'}
+ else{h+='<div class="lbl">Abrir agora</div><div class="row"><button class="btn" id="oC" style="flex:1"'+(a.embed?'':' disabled')+'>🚗 No carro</button><button class="btn2" id="oP" style="flex:1">📱 No celular</button></div>';
+  if(a.embed){h+='<div class="lbl">Ao tocar no app, abrir sempre</div><div class="seg" id="oOnde"><button data-v="carro">No carro</button><button data-v="celular">No celular</button><button data-v="perguntar">Perguntar</button></div>'}
+  else h+='<p class="muted" style="font-size:14px">'+esc(a.nome)+' não deixa ser mostrado dentro de outra tela, então abre sempre no app do celular. Com o espelhamento ligado, ele aparece na tela do carro do mesmo jeito.</p>'}
+ h+='<div class="lbl">Organizar</div><div class="row"><button class="btn2" id="oFav">'+(a.fav?'★ Tirar do início':'☆ Pôr no início')+'</button><button class="btn2" id="oEsq">◀ Mover</button><button class="btn2" id="oDir">Mover ▶</button>'+(a.interno?'':'<button class="btn2" id="oEd">✎ Editar</button>')+'<button class="btn2" id="oRm" style="color:#ffb3b3">Remover</button></div><div class="row" style="margin-top:16px"><button class="btn" id="oOk" style="flex:1">Pronto</button></div>';
+ abreSheet(h);
+ if($('oC'))$('oC').onclick=function(){fechaSheet();abrir(a,'carro')};
+ if($('oP'))$('oP').onclick=function(){fechaSheet();abrir(a,'celular')};
+ if($('oOnde')){var bs=$('oOnde').querySelectorAll('button');bs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===a.onde);b.onclick=function(){a.onde=b.getAttribute('data-v');bs.forEach(function(x){x.classList.toggle('on',x===b)});salva();desenhaApps()}})}
+ $('oFav').onclick=function(){a.fav=!a.fav;salva();desenhaApps();opcoes(a)};
+ $('oEsq').onclick=function(){if(i>0){CFG.apps.splice(i,1);CFG.apps.splice(i-1,0,a);salva();desenhaApps();opcoes(a)}};
+ $('oDir').onclick=function(){if(i<CFG.apps.length-1){CFG.apps.splice(i,1);CFG.apps.splice(i+1,0,a);salva();desenhaApps();opcoes(a)}};
+ if($('oEd'))$('oEd').onclick=function(){editar(a)};
+ $('oRm').onclick=function(){if(confirm('Remover '+a.nome+' da lista? Dá para trazer de volta em Ajustes, Restaurar.')){CFG.apps.splice(CFG.apps.indexOf(a),1);salva();desenhaApps();fechaSheet()}};
+ $('oOk').onclick=fechaSheet}
+function editar(a){var novo=!a;a=a||{id:'u'+Date.now(),nome:'',ic:'⭐',cor:CORES[CFG.apps.length%CORES.length],url:'',embed:false,onde:'celular',fav:false};
+ var h='<h2>'+(novo?'Adicionar app':'Editar app')+'</h2><div class="lbl">Nome</div><input id="eN" value="'+esc(a.nome)+'" placeholder="Ex.: Posto preferido"><div class="lbl">Link</div><input id="eU" value="'+esc(a.url)+'" placeholder="https://... ou tel:41999999999"><div class="lbl">Ícone</div><div class="chips" id="eI">'+EMOJIS.map(function(e){return '<button data-v="'+e+'"'+(e===a.ic?' class="on"':'')+'>'+e+'</button>'}).join('')+'</div><div class="lbl">Cor</div><div class="chips" id="eC">'+CORES.map(function(c){return '<button data-v="'+c+'" style="background:'+c+';width:44px;height:44px"'+(c===a.cor?' class="on"':'')+'></button>'}).join('')+'</div><div class="opt" style="margin-top:12px"><div class="l">Pode abrir dentro do painel<small>Muitos sites não deixam. Se ficar em branco, desligue e ele abre no celular.</small></div><div class="sw'+(a.embed?' on':'')+'" id="eE"></div></div><div class="row" style="margin-top:12px"><button class="btn" id="eOk" style="flex:1">Salvar</button><button class="btn2" id="eX">Cancelar</button></div>';
+ abreSheet(h);var ic=a.ic,cor=a.cor,emb=a.embed;
+ $('eI').querySelectorAll('button').forEach(function(b){b.onclick=function(){ic=b.getAttribute('data-v');$('eI').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+ $('eC').querySelectorAll('button').forEach(function(b){b.onclick=function(){cor=b.getAttribute('data-v');$('eC').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+ $('eE').onclick=function(){emb=!emb;this.classList.toggle('on',emb)};
+ $('eX').onclick=fechaSheet;
+ $('eOk').onclick=function(){var n=$('eN').value.trim(),u=$('eU').value.trim();if(!n||!u){toast('Preencha o nome e o link');return}
+  if(!/^(https?:|tel:|mailto:|sms:|geo:|intent:|whatsapp:|spotify:)/i.test(u))u='https://'+u;
+  a.nome=n;a.url=u;a.ic=ic;a.cor=cor;a.embed=emb&&/^https:/i.test(u);if(!a.embed)a.onde='celular';else if(novo)a.onde='carro';
+  if(novo)CFG.apps.push(a);salva();desenhaApps();fechaSheet();toast(novo?'App adicionado':'App salvo')}}
+$('aNew').onclick=function(){editar(null)};
+// Rádio
+var aud=$('aud'),radioAtual=null;
+function desenhaRadios(){var l=$('radios');if(!CFG.radios.length){l.innerHTML='<div class="muted">Nenhuma rádio ainda. Adicione abaixo com o link de transmissão.</div>'}else
+ l.innerHTML=CFG.radios.map(function(r,i){return '<div class="it'+(radioAtual===i?' on':'')+'"><div class="n">'+esc(r.nome)+'<small>'+esc(r.url)+'</small></div><button class="go" data-i="'+i+'">'+(radioAtual===i&&!aud.paused?'❚❚':'▶')+'</button><button class="x" data-x="'+i+'" aria-label="Remover">✕</button></div>'}).join('');
+ l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){tocar(+b.getAttribute('data-i'))}});
+ l.querySelectorAll('.x').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-x');if(radioAtual===i){aud.pause();radioAtual=null}CFG.radios.splice(i,1);salva();desenhaRadios();estadoPlayer()}})}
+function tocar(i){if(radioAtual===i&&!aud.paused){aud.pause();estadoPlayer();desenhaRadios();return}
+ var r=CFG.radios[i];if(!r)return;if(radioAtual!==i){aud.src=r.url;radioAtual=i}
+ aud.play().then(function(){estadoPlayer();desenhaRadios()}).catch(function(){toast('Não consegui tocar esta rádio. Confira o link.');estadoPlayer()})}
+function estadoPlayer(){var r=CFG.radios[radioAtual],tocando=r&&!aud.paused;$('pBtn').textContent=tocando?'❚❚':'▶';$('pNome').textContent=r?r.nome:'Escolha uma rádio abaixo';
+ $('homeRadio').textContent=tocando?r.nome:(r?r.nome+' (pausada)':'Nenhuma tocando');$('homePlay').textContent=tocando?'❚❚ Pausar':'▶ Tocar'}
+$('pBtn').onclick=function(){if(radioAtual==null){if(CFG.radios.length)tocar(0);else toast('Adicione uma rádio primeiro');return}tocar(radioAtual)};
+$('homePlay').onclick=function(){if(!CFG.radios.length){mostra('midia');return}$('pBtn').onclick()};
+$('vol').oninput=function(){aud.volume=+this.value};
+aud.onpause=aud.onplaying=function(){estadoPlayer()};
+$('rAdd').onclick=function(){var n=$('rNome').value.trim(),u=$('rUrl').value.trim();if(!n||!/^https?:\/\//i.test(u)){toast('Preencha o nome e um link que comece com http');return}CFG.radios.push({nome:n,url:u});$('rNome').value='';$('rUrl').value='';salva();desenhaRadios();toast('Rádio adicionada')};
+// Telefone
+function desenhaContatos(){var l=$('contatos');if(!CFG.contatos.length){l.innerHTML='<div class="muted">Nenhum favorito ainda.</div>';return}
+ l.innerHTML=CFG.contatos.map(function(c,i){return '<div class="it"><div class="n">'+esc(c.nome)+'<small>'+esc(c.num)+'</small></div><button class="go" data-i="'+i+'">📞 Ligar</button><button class="x" data-x="'+i+'" aria-label="Remover">✕</button></div>'}).join('');
+ l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){var c=CFG.contatos[+b.getAttribute('data-i')];noCelular({nome:c.nome,url:'tel:'+c.num.replace(/[^\d+]/g,'')})}});
+ l.querySelectorAll('.x').forEach(function(b){b.onclick=function(){CFG.contatos.splice(+b.getAttribute('data-x'),1);salva();desenhaContatos()}})}
+$('cAdd').onclick=function(){var n=$('cNome').value.trim(),u=$('cNum').value.trim();if(!n||u.replace(/\D/g,'').length<8){toast('Preencha o nome e o número com DDD');return}CFG.contatos.push({nome:n,num:u});$('cNome').value='';$('cNum').value='';salva();desenhaContatos()};
+$('tDial').onclick=function(){noCelular({nome:'o discador',url:'tel:'})};
+// Ajustes
+function marcaAjustes(){document.querySelectorAll('#v-aj .sw').forEach(function(s){s.classList.toggle('on',!!CFG[s.getAttribute('data-k')])});
+ document.querySelectorAll('#v-aj .seg').forEach(function(g){var k=g.getAttribute('data-k');g.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',String(CFG[k])===b.getAttribute('data-v'))})})}
+document.querySelectorAll('#v-aj .sw').forEach(function(s){s.onclick=function(){var k=s.getAttribute('data-k');CFG[k]=!CFG[k];salva();marcaAjustes();aplicaAjustes()}});
+document.querySelectorAll('#v-aj .seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){CFG[g.getAttribute('data-k')]=b.getAttribute('data-v');salva();marcaAjustes();aplicaAjustes()}})});
+$('ajReset').onclick=function(){if(confirm('Voltar a lista de apps ao padrão?')){CFG.apps=appsPadrao();salva();desenhaApps();toast('Apps restaurados')}};
+function aplicaAjustes(){$('vel').style.display=CFG.vel?'':'none';montaPaineis();relogio();if(CFG.vel)ligaGps();if(CFG.acesa)telaAcesa()}
+// Relógio e data
+function relogio(){var d=new Date(),h=d.getHours(),m=('0'+d.getMinutes()).slice(-2),t;
+ if(CFG.h24==='0'){var hh=h%12||12;t=hh+':'+m+(h<12?' AM':' PM')}else t=('0'+h).slice(-2)+':'+m;
+ $('hora').textContent=t;$('rclock').textContent=t.replace(/ [AP]M/,'');
+ var ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('data').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
+setInterval(relogio,10000);
+// GPS e velocidade
+var gpsOn=false,ultimaPos=null;
+function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
+ navigator.geolocation.watchPosition(function(p){var s=p.coords.speed;$('velN').textContent=(s==null||isNaN(s))?'0':Math.round(s*3.6);
+  if(!ultimaPos){ultimaPos=p.coords;clima(p.coords.latitude,p.coords.longitude)}ultimaPos=p.coords},
+  function(){$('velN').textContent='--';gpsOn=false},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+// Tela acesa
+var wl=null;function telaAcesa(){if(!CFG.acesa||!('wakeLock' in navigator))return;navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')telaAcesa()});
+document.addEventListener('click',function(){if(CFG.acesa&&!wl)telaAcesa()});
+// Clima (Open-Meteo, sem chave)
+var WMO={0:['☀️','Céu limpo'],1:['🌤️','Poucas nuvens'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],95:['⛈️','Trovoadas'],96:['⛈️','Trovoadas com granizo'],99:['⛈️','Trovoadas com granizo']};
+var climaT=0;
+function clima(lat,lon){if(Date.now()-climaT<10*60*1000&&arguments.length<3&&climaT&&!lat)return;climaT=Date.now();
+ lat=lat||-25.4428;lon=lon||-49.0628;
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=1&wind_speed_unit=kmh')
+ .then(function(r){return r.json()}).then(function(j){var c=j.current,w=WMO[c.weather_code]||['🌡️',''],dl=j.daily||{};
+  $('clima').textContent=w[0]+' '+Math.round(c.temperature_2m)+'°';$('clima').classList.remove('muted');
+  $('wxT').textContent=Math.round(c.temperature_2m)+'°';$('wxD').textContent=w[0]+' '+w[1];
+  $('wxX').innerHTML='<span>Sensação '+Math.round(c.apparent_temperature)+'°</span><span>💨 '+Math.round(c.wind_speed_10m)+' km/h</span><span>💧 '+c.relative_humidity_2m+'%</span>'+(dl.temperature_2m_max?'<span>Hoje '+Math.round(dl.temperature_2m_min[0])+'° a '+Math.round(dl.temperature_2m_max[0])+'°</span>':'')+(dl.precipitation_probability_max&&dl.precipitation_probability_max[0]!=null?'<span>☔ '+dl.precipitation_probability_max[0]+'% de chuva</span>':'')})
+ .catch(function(){$('clima').textContent='Clima indisponível'})}
+setInterval(function(){clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)},15*60*1000);
+// Início
+function tudo(){desenhaApps();desenhaRadios();desenhaContatos();marcaAjustes();aplicaAjustes();estadoPlayer()}
+carrega();tudo();relogio();clima();sincroniza();
+if(CFG.abreMapa)abrirMapa();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
