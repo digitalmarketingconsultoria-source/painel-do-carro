@@ -131,6 +131,18 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
 .chips button{background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:8px 12px;font-size:20px}
 .chips button.on{border-color:var(--gold);background:rgba(224,178,58,.18)}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#f3f5fa;color:#0a1020;font-weight:600;padding:12px 18px;border-radius:14px;display:none;z-index:30;max-width:90%}
+@media (orientation:landscape) and (max-height:560px){
+  :root{--rail:80px}
+  #rail{padding:4px 0;gap:2px}#rail button{width:70px;height:52px;font-size:11px;border-radius:14px}#rail button span{font-size:22px}#rclock{font-size:16px;padding:2px 0}
+  #top{padding:4px 12px;gap:12px}#hora{font-size:24px}#data{font-size:13px}#clima{font-size:15px}#vel{padding:3px 10px}#vel b{font-size:20px}
+  .fsb{padding:6px 10px;font-size:14px}#zBtns button{padding:5px 9px;font-size:14px}
+  .view{padding:8px 12px 12px}#home{gap:8px}.card{padding:10px;border-radius:16px}
+  #goMap{min-height:0;gap:10px}#goMap .ic{width:50px;height:50px;font-size:26px}#goMap b{font-size:19px}#goMap .btn{padding:8px 12px;font-size:14px}
+  .spdC{gap:4px}#velHome{width:88px;height:88px;border-width:4px}#velHome b{font-size:32px}#velHome small{font-size:12px}#velSt{font-size:11px}
+  .wx b{font-size:28px}.wx .d{gap:8px;font-size:13px;margin-top:2px}
+  #favs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .tile{min-height:0;padding:8px 4px 6px;gap:3px;border-radius:14px}.tile .ic{width:42px;height:42px;font-size:22px}.tile .nm{font-size:12px}.bd{font-size:10px;padding:1px 6px}.dots{width:30px;height:30px;font-size:18px;top:2px;right:2px}
+}
 @media (orientation:portrait){
   #app{flex-direction:column-reverse}
   #rail{width:100%;height:76px;flex-direction:row;justify-content:space-around;padding:4px;border-right:0;border-top:1px solid #18223a}
@@ -281,9 +293,6 @@ function appsPadrao(){return [
  {id:'spotify',nome:'Spotify',ic:'🎧',cor:'#1db954',url:'https://open.spotify.com/',embed:false,onde:'celular',fav:true,musica:true},
  {id:'ytm',nome:'YouTube Music',ic:'🎵',cor:'#e53935',url:'https://music.youtube.com/',embed:false,onde:'celular',musica:true},
  {id:'gmaps',nome:'Google Maps',ic:'🗺️',cor:'#0f9d9a',url:'https://www.google.com/maps',embed:false,onde:'celular'},
- {id:'waze',nome:'Waze',ic:'🚗',cor:'#33a3dc',url:'https://waze.com/ul',embed:false,onde:'celular'},
- {id:'oracoes',nome:'Orações diárias',ic:'🙏',cor:'#8957e5',url:ORACOES_URL,embed:true,onde:'carro',fav:true},
- {id:'estante',nome:'Tolle Lege',ic:'📚',cor:'#5c6b8a',url:ESTANTE_URL,embed:true,onde:'celular'},
  {id:'agenda',nome:'Agenda',ic:'📅',cor:'#e8590c',url:'https://calendar.google.com/',embed:false,onde:'celular'}
 ];}
 var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1'};
@@ -291,7 +300,8 @@ var GS=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
-function carrega(){try{var l=JSON.parse(localStorage.getItem('pcCfg')||'null');if(l&&l.apps)mescla(l)}catch(e){}var mp=appPor('mapa');if(mp){mp.nome='Radar & Rota';mp.ic='🧭';mp.url=MAPA_URL;mp.embed=true;var ix=CFG.apps.indexOf(mp);if(ix>0){CFG.apps.splice(ix,1);CFG.apps.unshift(mp)}}var es=appPor('estante');if(es&&es.nome==='Minha estante')es.nome='Tolle Lege';if(es&&es.url===ESTANTE_ANT)es.url=ESTANTE_URL;var orc=appPor('oracoes');if(orc&&orc.url===ORACOES_ANT)orc.url=ORACOES_URL}
+var TIRADOS=['waze','oracoes','estante'];
+function carrega(){try{var l=JSON.parse(localStorage.getItem('pcCfg')||'null');if(l&&l.apps)mescla(l)}catch(e){}CFG.apps=CFG.apps.filter(function(a){return TIRADOS.indexOf(a.id)<0});var mp=appPor('mapa');if(mp){mp.nome='Radar & Rota';mp.ic='🧭';mp.url=MAPA_URL;mp.embed=true;var ix=CFG.apps.indexOf(mp);if(ix>0){CFG.apps.splice(ix,1);CFG.apps.unshift(mp)}}var es=appPor('estante');if(es&&es.nome==='Minha estante')es.nome='Tolle Lege';if(es&&es.url===ESTANTE_ANT)es.url=ESTANTE_URL;var orc=appPor('oracoes');if(orc&&orc.url===ORACOES_ANT)orc.url=ORACOES_URL}
 function mescla(o){for(var k in o)CFG[k]=o[k]}
 var salvarT;
 function salva(){CFG.ts=Date.now();try{localStorage.setItem('pcCfg',JSON.stringify(CFG))}catch(e){}
@@ -444,9 +454,10 @@ function mudaZoom(d){var z=Math.round(((CFG.zoom||1)+d)*10)/10;z=Math.max(0.8,Ma
 $('zMais').onclick=function(){mudaZoom(0.1)};$('zMenos').onclick=function(){mudaZoom(-0.1)};
 function emTelaCheia(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function botaoFs(){$('fsBtn').innerHTML=emTelaCheia()?'✕ <span class="t">Sair da tela cheia</span>':'⛶ <span class="t">Tela cheia</span>'}
-function avisoFs(){abreSheet('<h2>Tela cheia</h2><p>Este navegador não deixa o painel ocupar a tela toda sozinho. Dá para resolver assim:</p><ol><li>No menu do navegador (⋮ ou ☰), procure <b>Tela cheia</b> ou <b>Modo tela cheia</b>.</li><li>Se a central tiver a Play Store, instale o <b>Google Chrome</b> e abra o painel por ele. No ⋮ do Chrome aparece <b>Instalar app</b>, e o painel abre como aplicativo, sem a barra do navegador.</li><li>Use os botões <b>A+</b> e <b>A−</b> no alto para deixar tudo maior.</li></ol><button class="btn" onclick="fechaSheet()">Entendi</button>')}
+function avisoFs(){abreSheet('<h2>Tela cheia</h2><p>Este navegador não deixa o painel ocupar a tela toda sozinho. Dá para resolver assim:</p><ol><li>No menu do navegador (⋮ ou ☰), procure <b>Tela cheia</b> ou <b>Modo tela cheia</b>.</li><li>No Chrome, abra o endereço da versão instalável (github.io) e procure no ⋮ <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Se não aparecer, a tela inicial da central não aceita atalhos de sites; aí use este botão de tela cheia.</li><li>Use os botões <b>A+</b> e <b>A−</b> no alto para deixar tudo maior.</li></ol><button class="btn" onclick="fechaSheet()">Entendi</button>')}
 function telaCheia(){var d=document.documentElement;if(emTelaCheia()){var x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}var f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){avisoFs();return}try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}},avisoFs)}catch(e){avisoFs()}}
-$('fsBtn').onclick=telaCheia;document.addEventListener('fullscreenchange',botaoFs);document.addEventListener('webkitfullscreenchange',botaoFs);
+$('fsBtn').onclick=telaCheia;
+(function(){var carro=matchMedia('(orientation:landscape) and (max-height:720px)').matches&&matchMedia('(pointer:coarse)').matches,inst=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;if(!carro||inst||CFG.autoFs===false)return;var f=function(ev){document.removeEventListener('pointerup',f,true);if(ev.target&&ev.target.closest&&ev.target.closest('#fsBtn'))return;if(!emTelaCheia()){var d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){try{var p=r.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}}};document.addEventListener('pointerup',f,true)})();document.addEventListener('fullscreenchange',botaoFs);document.addEventListener('webkitfullscreenchange',botaoFs);
 carrega();aplicaZoom();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
 if(CFG.abreMapa)abrirMapa();
 </script>
