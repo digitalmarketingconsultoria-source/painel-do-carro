@@ -20,10 +20,11 @@ input::placeholder{color:#8f9ab3}
 .fsb{background:var(--gold);color:var(--gtx);font-weight:700;border-radius:12px;padding:9px 14px;font-size:16px;white-space:nowrap}
 #zBtns{display:flex;gap:6px}#zBtns button{background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:8px 11px;font-weight:800;font-size:16px;color:var(--tx)}
 body.estreito #home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'map map' 'spd wx'}
+.upb{background:var(--p2);border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 #sbox ol{padding-left:22px;line-height:1.5}#sbox li{margin-bottom:8px}
 #rail{width:var(--rail);background:#070c18;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;border-right:1px solid #18223a;flex:none}
 #rail button{width:78px;height:70px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mu)}
-#rail button span{font-size:28px;line-height:1}
+#rail button span{font-size:34px;line-height:1}
 #rail button.on{background:var(--p2);color:var(--gold2)}
 #rail .sp{flex:1}
 #rclock{font-size:20px;font-weight:700;color:var(--tx);padding:6px 0}
@@ -61,7 +62,7 @@ h3{margin:18px 0 8px;font-size:17px;color:var(--gold2)}
 #velHome.on{border-color:var(--green)}
 #velSt{font-size:13px}
 #goMap{display:flex;align-items:center;gap:16px;cursor:pointer;min-height:120px}
-#goMap .ic{width:72px;height:72px;font-size:38px}
+#goMap .ic{width:84px;height:84px;font-size:46px}
 #goMap b{font-size:24px}
 #favs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .wx b{font-size:40px}
@@ -71,7 +72,7 @@ h3{margin:18px 0 8px;font-size:17px;color:var(--gold2)}
 .tile{position:relative;background:var(--p1);border:1px solid #1f2b47;border-radius:20px;padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:140px}
 .tile:active{background:var(--p2)}
 #top #vel{display:none!important}
-.tile .ic{width:76px;height:76px;font-size:40px}
+.tile .ic{width:80px;height:80px;font-size:44px}
 .ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
 .tile .nm{font-weight:700;text-align:center;font-size:16px;line-height:1.2}
 .bd{font-size:12px;border-radius:999px;padding:3px 9px;font-weight:600}
@@ -134,16 +135,16 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
 .chips button.on{border-color:var(--gold);background:rgba(224,178,58,.18)}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#f3f5fa;color:#0a1020;font-weight:600;padding:12px 18px;border-radius:14px;display:none;z-index:30;max-width:90%}
 @media (orientation:landscape) and (max-height:560px){
-  :root{--rail:80px}
-  #rail{padding:4px 0;gap:2px}#rail button{width:70px;height:52px;font-size:11px;border-radius:14px}#rail button span{font-size:22px}#rclock{font-size:16px;padding:2px 0}
+  :root{--rail:86px}
+  #rail{padding:4px 0;gap:2px}#rail button{width:76px;height:60px;font-size:12px;border-radius:14px}#rail button span{font-size:30px}#rclock{font-size:16px;padding:2px 0}
   #top{padding:4px 12px;gap:12px}#hora{font-size:24px}#data{font-size:13px}#clima{font-size:15px}#vel{padding:3px 10px}#vel b{font-size:20px}
   .fsb{padding:6px 10px;font-size:14px}#zBtns button{padding:5px 9px;font-size:14px}
   .view{padding:8px 12px 12px}#home{gap:8px}.card{padding:10px;border-radius:16px}
-  #goMap{min-height:0;gap:10px}#goMap .ic{width:50px;height:50px;font-size:26px}#goMap b{font-size:19px}#goMap .btn{padding:8px 12px;font-size:14px}
+  #goMap{min-height:0;gap:10px}#goMap .ic{width:62px;height:62px;font-size:34px}#goMap b{font-size:19px}#goMap .btn{padding:8px 12px;font-size:14px}
   .spdC{gap:4px}#velHome{width:88px;height:88px;border-width:4px}#velHome b{font-size:32px}#velHome small{font-size:12px}#velSt{font-size:11px}
   .wx b{font-size:28px}.wx .d{gap:8px;font-size:13px;margin-top:2px}
   #favs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-  .tile{min-height:0;padding:8px 4px 6px;gap:3px;border-radius:14px}.tile .ic{width:56px;height:56px;font-size:30px}.tile .nm{font-size:13px}.bd{font-size:10px;padding:1px 6px}.dots{width:30px;height:30px;font-size:18px;top:2px;right:2px}
+  .tile{min-height:0;padding:8px 4px 6px;gap:3px;border-radius:14px}.tile .ic{width:62px;height:62px;font-size:34px}.tile .nm{font-size:13px}.bd{font-size:10px;padding:1px 6px}.dots{width:30px;height:30px;font-size:18px;top:2px;right:2px}
 }
 @media (orientation:portrait){
   #app{flex-direction:column-reverse}
@@ -155,7 +156,7 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
   .wx b{font-size:32px}
   #hora{font-size:28px}
   #zBtns,#data{display:none}
-  .fsb .t{display:none}
+  .fsb .t,.upb .t{display:none}
   #panes.split{flex-direction:column}
   #panes.split.rev{flex-direction:column-reverse}
   #panes.split .pane.on+.pane.on{border-left:0;border-top:3px solid #070c18}
@@ -183,6 +184,7 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
       <div id="clima" class="muted">Clima…</div>
       <div id="vel"><b id="velN">--</b><small>km/h</small></div>
       <div id="zBtns"><button id="zMenos" aria-label="Diminuir">A−</button><button id="zMais" aria-label="Aumentar">A+</button></div>
+      <button id="upBtn" class="upb" aria-label="Atualizar">⟳ <span class="t">Atualizar</span></button>
       <button id="fsBtn" class="fsb">⛶ <span class="t">Tela cheia</span></button>
     </header>
 
@@ -462,6 +464,8 @@ function botaoFs(){$('fsBtn').innerHTML=emTelaCheia()?'✕ <span class="t">Sair 
 function avisoFs(){abreSheet('<h2>Tela cheia</h2><p>Este navegador não deixa o painel ocupar a tela toda sozinho. Dá para resolver assim:</p><ol><li>No menu do navegador (⋮ ou ☰), procure <b>Tela cheia</b> ou <b>Modo tela cheia</b>.</li><li>No Chrome, abra o endereço da versão instalável (github.io) e procure no ⋮ <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Se não aparecer, a tela inicial da central não aceita atalhos de sites; aí use este botão de tela cheia.</li><li>Use os botões <b>A+</b> e <b>A−</b> no alto para deixar tudo maior.</li></ol><button class="btn" onclick="fechaSheet()">Entendi</button>')}
 function telaCheia(){var d=document.documentElement;if(emTelaCheia()){var x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}var f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){avisoFs();return}try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}},avisoFs)}catch(e){avisoFs()}}
 $('fsBtn').onclick=telaCheia;
+function atualizaApp(){if(!navigator.onLine){toast('Sem internet: atualize quando tiver sinal');return}toast('Atualizando o painel…');var fim=function(){location.reload()};try{var p=[];if('serviceWorker' in navigator)p.push(navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()}).catch(function(){}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('painel-do-carro-')===0}).map(function(k){return caches.delete(k)}))}).catch(function(){}));Promise.all(p).then(function(){setTimeout(fim,400)},fim)}catch(e){fim()}}
+$('upBtn').onclick=atualizaApp;
 (function(){var carro=matchMedia('(orientation:landscape) and (max-height:720px)').matches&&matchMedia('(pointer:coarse)').matches,inst=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;if(!carro||inst||CFG.autoFs===false)return;var f=function(ev){document.removeEventListener('pointerup',f,true);if(ev.target&&ev.target.closest&&ev.target.closest('#fsBtn'))return;if(!emTelaCheia()){var d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){try{var p=r.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}}};document.addEventListener('pointerup',f,true)})();document.addEventListener('fullscreenchange',botaoFs);document.addEventListener('webkitfullscreenchange',botaoFs);
 carrega();aplicaZoom();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
 if(CFG.abreMapa)abrirMapa();
