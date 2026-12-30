@@ -70,6 +70,8 @@ h3{margin:18px 0 8px;font-size:17px;color:var(--gold2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
 .tile{position:relative;background:var(--p1);border:1px solid #1f2b47;border-radius:20px;padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:140px}
 .tile:active{background:var(--p2)}
+#top #vel{display:none!important}
+.tile .ic{width:76px;height:76px;font-size:40px}
 .ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
 .tile .nm{font-weight:700;text-align:center;font-size:16px;line-height:1.2}
 .bd{font-size:12px;border-radius:999px;padding:3px 9px;font-weight:600}
@@ -141,7 +143,7 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
   .spdC{gap:4px}#velHome{width:88px;height:88px;border-width:4px}#velHome b{font-size:32px}#velHome small{font-size:12px}#velSt{font-size:11px}
   .wx b{font-size:28px}.wx .d{gap:8px;font-size:13px;margin-top:2px}
   #favs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-  .tile{min-height:0;padding:8px 4px 6px;gap:3px;border-radius:14px}.tile .ic{width:42px;height:42px;font-size:22px}.tile .nm{font-size:12px}.bd{font-size:10px;padding:1px 6px}.dots{width:30px;height:30px;font-size:18px;top:2px;right:2px}
+  .tile{min-height:0;padding:8px 4px 6px;gap:3px;border-radius:14px}.tile .ic{width:56px;height:56px;font-size:30px}.tile .nm{font-size:13px}.bd{font-size:10px;padding:1px 6px}.dots{width:30px;height:30px;font-size:18px;top:2px;right:2px}
 }
 @media (orientation:portrait){
   #app{flex-direction:column-reverse}
@@ -322,6 +324,9 @@ function abrir(a,forca){var onde=forca||(a.interno?'carro':(!a.embed?'celular':a
  if(a.interno){mostra(a.interno);return}
  if(onde==='carro'&&a.embed){noPainel(a)}else{noCelular(a)}}
 function noCelular(a){var u=a.url;if(!u){toast('Este app não tem link');return}
+ var andr=/Android/i.test(navigator.userAgent);
+ if(a.id==='whats'||/^https?:\/\/(wa\.me|api\.whatsapp\.com)\/?$/i.test(u)){u=andr?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fweb.whatsapp.com%2F;end':'https://web.whatsapp.com/'}
+ if(/^(intent|whatsapp|spotify|tel|sms|geo):/i.test(u)){location.href=u;toast('Abrindo '+a.nome+' no celular');return}
  var semSinal=!navigator.onLine&&/^https?:/i.test(u)&&!/github\.io\//.test(u);
  var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast(semSinal?a.nome+' precisa de internet. Sem sinal, abra o app instalado no celular':'Abrindo '+a.nome+' no celular')}
 function abrirMapa(){var m=appPor('mapa')||appsPadrao()[0];painelApp=null;garanteMapa(m.url);montaPaineis();$('fTit').textContent='Radar & Rota';mostra('app')}
