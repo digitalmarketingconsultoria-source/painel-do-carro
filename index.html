@@ -29,6 +29,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 #data{color:var(--mu);font-size:15px}
 #top .sp{flex:1}
 #clima{font-size:17px;color:var(--tx)}
+#offl{display:none;background:#3a2a05;color:#ffd866;border:1px solid #d4a017;border-radius:12px;padding:4px 10px;font-size:14px;font-weight:600}
+body.semnet #offl{display:inline-block}
 #vel{display:flex;align-items:baseline;gap:4px;background:var(--p2);border-radius:14px;padding:6px 12px}
 #vel b{font-size:28px}
 #vel small{color:var(--mu)}
@@ -146,6 +148,7 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
       <div id="hora">--:--</div>
       <div id="data"></div>
       <div class="sp"></div>
+      <div id="offl" title="O painel, o velocímetro, o Radar &amp; Rota e as Orações seguem funcionando">📴 Sem internet</div>
       <div id="clima" class="muted">Clima…</div>
       <div id="vel"><b id="velN">--</b><small>km/h</small></div>
     </header>
@@ -244,8 +247,10 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
 
 <script>
 var MAPA_URL='https://digitalmarketingconsultoria-source.github.io/radar-e-rota/';
-var ORACOES_URL='https://script.google.com/macros/s/AKfycbyUB_1KxY6ITk-8nA_jjyBR4cCxCaijPDZLDxjFInC1N4yvig0_v979Jz3I0FlzcIq_/exec?v=celular';
-var ESTANTE_URL='https://script.google.com/macros/s/AKfycbznFKu9s-uVa4S8MTVNCuvuGacu-5q3dS5lb6N_UkKUMrlCA_AorgZRqtYqTqDBHduo/exec?v=celular';
+var ORACOES_URL='https://digitalmarketingconsultoria-source.github.io/oracoes-diarias/';
+var ORACOES_ANT='https://script.google.com/macros/s/AKfycbyUB_1KxY6ITk-8nA_jjyBR4cCxCaijPDZLDxjFInC1N4yvig0_v979Jz3I0FlzcIq_/exec?v=celular';
+var ESTANTE_URL='https://digitalmarketingconsultoria-source.github.io/tolle-lege/';
+var ESTANTE_ANT='https://script.google.com/macros/s/AKfycbznFKu9s-uVa4S8MTVNCuvuGacu-5q3dS5lb6N_UkKUMrlCA_AorgZRqtYqTqDBHduo/exec?v=celular';
 var CORES=['#1f6feb','#2ea043','#d29922','#8957e5','#db3b6f','#0f9d9a','#e8590c','#5c6b8a'];
 var EMOJIS=['🗺️','🧭','🎵','📻','📞','💬','📅','🙏','📚','⛽','🅿️','🌦️','🛒','🍽️','🎧','📺','⭐','🚗'];
 function appsPadrao(){return [
@@ -266,7 +271,7 @@ var GS=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
-function carrega(){try{var l=JSON.parse(localStorage.getItem('pcCfg')||'null');if(l&&l.apps)mescla(l)}catch(e){}var mp=appPor('mapa');if(mp){mp.nome='Radar & Rota';mp.ic='🧭';mp.url=MAPA_URL;mp.embed=true;var ix=CFG.apps.indexOf(mp);if(ix>0){CFG.apps.splice(ix,1);CFG.apps.unshift(mp)}}var es=appPor('estante');if(es&&es.nome==='Minha estante')es.nome='Tolle Lege'}
+function carrega(){try{var l=JSON.parse(localStorage.getItem('pcCfg')||'null');if(l&&l.apps)mescla(l)}catch(e){}var mp=appPor('mapa');if(mp){mp.nome='Radar & Rota';mp.ic='🧭';mp.url=MAPA_URL;mp.embed=true;var ix=CFG.apps.indexOf(mp);if(ix>0){CFG.apps.splice(ix,1);CFG.apps.unshift(mp)}}var es=appPor('estante');if(es&&es.nome==='Minha estante')es.nome='Tolle Lege';if(es&&es.url===ESTANTE_ANT)es.url=ESTANTE_URL;var orc=appPor('oracoes');if(orc&&orc.url===ORACOES_ANT)orc.url=ORACOES_URL}
 function mescla(o){for(var k in o)CFG[k]=o[k]}
 var salvarT;
 function salva(){CFG.ts=Date.now();try{localStorage.setItem('pcCfg',JSON.stringify(CFG))}catch(e){}
@@ -286,7 +291,8 @@ function abrir(a,forca){var onde=forca||(a.interno?'carro':(!a.embed?'celular':a
  if(a.interno){mostra(a.interno);return}
  if(onde==='carro'&&a.embed){noPainel(a)}else{noCelular(a)}}
 function noCelular(a){var u=a.url;if(!u){toast('Este app não tem link');return}
- var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast('Abrindo '+a.nome+' no celular')}
+ var semSinal=!navigator.onLine&&/^https?:/i.test(u)&&!/github\.io\//.test(u);
+ var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast(semSinal?a.nome+' precisa de internet. Sem sinal, abra o app instalado no celular':'Abrindo '+a.nome+' no celular')}
 function abrirMapa(){var m=appPor('mapa')||appsPadrao()[0];painelApp=null;garanteMapa(m.url);montaPaineis();$('fTit').textContent='Radar & Rota';mostra('app')}
 function garanteMapa(u){var f=$('frMap');if(!f.getAttribute('src'))f.setAttribute('src',u||MAPA_URL)}
 function noPainel(a){if(a.id==='mapa'){abrirMapa();return}
@@ -352,7 +358,7 @@ function desenhaRadios(){var l=$('radios');if(!CFG.radios.length){l.innerHTML='<
  l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){tocar(+b.getAttribute('data-i'))}});
  l.querySelectorAll('.x').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-x');if(radioAtual===i){aud.pause();radioAtual=null}CFG.radios.splice(i,1);salva();desenhaRadios();estadoPlayer()}})}
 function tocar(i){if(radioAtual===i&&!aud.paused){aud.pause();estadoPlayer();desenhaRadios();return}
- var r=CFG.radios[i];if(!r)return;if(radioAtual!==i){aud.src=r.url;radioAtual=i}
+ var r=CFG.radios[i];if(!r)return;if(!navigator.onLine){toast('Sem internet: a rádio volta quando o sinal voltar');}if(radioAtual!==i){aud.src=r.url;radioAtual=i}
  aud.play().then(function(){estadoPlayer();desenhaRadios()}).catch(function(){toast('Não consegui tocar esta rádio. Confira o link.');estadoPlayer()})}
 function estadoPlayer(){var r=CFG.radios[radioAtual],tocando=r&&!aud.paused;$('pBtn').textContent=tocando?'❚❚':'▶';$('pNome').textContent=r?r.nome:'Escolha uma rádio abaixo';
  $('homeRadio').textContent=tocando?r.nome:(r?r.nome+' (pausada)':'Nenhuma tocando');$('homePlay').textContent=tocando?'❚❚ Pausar':'▶ Tocar'}
@@ -397,15 +403,18 @@ var climaT=0;
 function clima(lat,lon){if(Date.now()-climaT<10*60*1000&&arguments.length<3&&climaT&&!lat)return;climaT=Date.now();
  lat=lat||-25.4428;lon=lon||-49.0628;
  fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=1&wind_speed_unit=kmh')
- .then(function(r){return r.json()}).then(function(j){var c=j.current,w=WMO[c.weather_code]||['🌡️',''],dl=j.daily||{};
+ .then(function(r){return r.json()}).then(function(j){if(!j||!j.current)throw 0;try{localStorage.setItem('pcWx',JSON.stringify({t:Date.now(),j:j}))}catch(e){}mostraClima(j,0)})
+ .catch(function(){var g=null;try{g=JSON.parse(localStorage.getItem('pcWx')||'null')}catch(e){}if(g&&g.j)mostraClima(g.j,g.t);else $('clima').textContent='Clima indisponível'})}
+function mostraClima(j,ant){var c=j.current,w=WMO[c.weather_code]||['🌡️',''],dl=j.daily||{};
   $('clima').textContent=w[0]+' '+Math.round(c.temperature_2m)+'°';$('clima').classList.remove('muted');
   $('wxT').textContent=Math.round(c.temperature_2m)+'°';$('wxD').textContent=w[0]+' '+w[1];
-  $('wxX').innerHTML='<span>Sensação '+Math.round(c.apparent_temperature)+'°</span><span>💨 '+Math.round(c.wind_speed_10m)+' km/h</span><span>💧 '+c.relative_humidity_2m+'%</span>'+(dl.temperature_2m_max?'<span>Hoje '+Math.round(dl.temperature_2m_min[0])+'° a '+Math.round(dl.temperature_2m_max[0])+'°</span>':'')+(dl.precipitation_probability_max&&dl.precipitation_probability_max[0]!=null?'<span>☔ '+dl.precipitation_probability_max[0]+'% de chuva</span>':'')})
- .catch(function(){$('clima').textContent='Clima indisponível'})}
+  $('wxX').innerHTML='<span>Sensação '+Math.round(c.apparent_temperature)+'°</span><span>💨 '+Math.round(c.wind_speed_10m)+' km/h</span><span>💧 '+c.relative_humidity_2m+'%</span>'+(dl.temperature_2m_max?'<span>Hoje '+Math.round(dl.temperature_2m_min[0])+'° a '+Math.round(dl.temperature_2m_max[0])+'°</span>':'')+(dl.precipitation_probability_max&&dl.precipitation_probability_max[0]!=null?'<span>☔ '+dl.precipitation_probability_max[0]+'% de chuva</span>':'');var hh=ant?new Date(ant):null;if(hh){var lb=' · última leitura '+hh.getHours()+'h'+('0'+hh.getMinutes()).slice(-2);$('clima').textContent+=' ⏱';$('wxD').textContent+=lb}}
+function redeMudou(){document.body.classList.toggle('semnet',!navigator.onLine);if(navigator.onLine){climaT=0;clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)}}
+addEventListener('online',redeMudou);addEventListener('offline',redeMudou);
 setInterval(function(){clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)},15*60*1000);
 // Início
 function tudo(){desenhaApps();desenhaRadios();desenhaContatos();marcaAjustes();aplicaAjustes();estadoPlayer()}
-carrega();tudo();relogio();clima();sincroniza();
+carrega();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
 if(CFG.abreMapa)abrirMapa();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
