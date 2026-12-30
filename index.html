@@ -16,7 +16,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:12px 14px;width:100%}
 input::placeholder{color:#8f9ab3}
-#app{display:flex;height:100%;height:100dvh}
+#app{display:flex;height:100%;height:100dvh;zoom:var(--z,1);height:calc(100dvh / var(--z,1));width:calc(100vw / var(--z,1))}
+.fsb{background:var(--gold);color:var(--gtx);font-weight:700;border-radius:12px;padding:9px 14px;font-size:16px;white-space:nowrap}
+#zBtns{display:flex;gap:6px}#zBtns button{background:var(--p2);border:1px solid var(--p3);border-radius:12px;padding:8px 11px;font-weight:800;font-size:16px;color:var(--tx)}
+body.estreito #home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'map map' 'spd wx'}
+#sbox ol{padding-left:22px;line-height:1.5}#sbox li{margin-bottom:8px}
 #rail{width:var(--rail);background:#070c18;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;border-right:1px solid #18223a;flex:none}
 #rail button{width:78px;height:70px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mu)}
 #rail button span{font-size:28px;line-height:1}
@@ -136,6 +140,8 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
   #home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'map map' 'spd wx'}
   .wx b{font-size:32px}
   #hora{font-size:28px}
+  #zBtns,#data{display:none}
+  .fsb .t{display:none}
   #panes.split{flex-direction:column}
   #panes.split.rev{flex-direction:column-reverse}
   #panes.split .pane.on+.pane.on{border-left:0;border-top:3px solid #070c18}
@@ -162,6 +168,8 @@ input[type=range]{padding:0;accent-color:var(--gold);background:none;border:0}
       <div id="offl" title="O painel, o velocímetro, o Radar &amp; Rota e as Orações seguem funcionando">📴 Sem internet</div>
       <div id="clima" class="muted">Clima…</div>
       <div id="vel"><b id="velN">--</b><small>km/h</small></div>
+      <div id="zBtns"><button id="zMenos" aria-label="Diminuir">A−</button><button id="zMais" aria-label="Aumentar">A+</button></div>
+      <button id="fsBtn" class="fsb">⛶ <span class="t">Tela cheia</span></button>
     </header>
 
     <section id="v-inicio" class="view on">
@@ -430,7 +438,16 @@ setInterval(function(){clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.
 // Início
 function tudo(){desenhaApps();desenhaRadios();desenhaContatos();marcaAjustes();aplicaAjustes();estadoPlayer()}
 $('spdCard').onclick=function(){ligaGps()};
-carrega();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
+function aplicaZoom(){var z=CFG.zoom||1;document.documentElement.style.setProperty('--z',z);document.body.classList.toggle('estreito',innerWidth/z<=1000)}
+addEventListener('resize',aplicaZoom);
+function mudaZoom(d){var z=Math.round(((CFG.zoom||1)+d)*10)/10;z=Math.max(0.8,Math.min(1.8,z));CFG.zoom=z;salva();aplicaZoom();toast('Tamanho da tela: '+Math.round(z*100)+'%')}
+$('zMais').onclick=function(){mudaZoom(0.1)};$('zMenos').onclick=function(){mudaZoom(-0.1)};
+function emTelaCheia(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function botaoFs(){$('fsBtn').innerHTML=emTelaCheia()?'✕ <span class="t">Sair da tela cheia</span>':'⛶ <span class="t">Tela cheia</span>'}
+function avisoFs(){abreSheet('<h2>Tela cheia</h2><p>Este navegador não deixa o painel ocupar a tela toda sozinho. Dá para resolver assim:</p><ol><li>No menu do navegador (⋮ ou ☰), procure <b>Tela cheia</b> ou <b>Modo tela cheia</b>.</li><li>Se a central tiver a Play Store, instale o <b>Google Chrome</b> e abra o painel por ele. No ⋮ do Chrome aparece <b>Instalar app</b>, e o painel abre como aplicativo, sem a barra do navegador.</li><li>Use os botões <b>A+</b> e <b>A−</b> no alto para deixar tudo maior.</li></ol><button class="btn" onclick="fechaSheet()">Entendi</button>')}
+function telaCheia(){var d=document.documentElement;if(emTelaCheia()){var x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}var f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){avisoFs();return}try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}},avisoFs)}catch(e){avisoFs()}}
+$('fsBtn').onclick=telaCheia;document.addEventListener('fullscreenchange',botaoFs);document.addEventListener('webkitfullscreenchange',botaoFs);
+carrega();aplicaZoom();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
 if(CFG.abreMapa)abrirMapa();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>

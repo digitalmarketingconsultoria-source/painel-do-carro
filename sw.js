@@ -1,4 +1,4 @@
-const C='painel-do-carro-v5';
+const C='painel-do-carro-v6';
 const APP=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const BASE=new URL('./',self.location).pathname;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(APP)).then(()=>self.skipWaiting()))});
