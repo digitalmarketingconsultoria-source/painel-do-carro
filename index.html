@@ -491,7 +491,7 @@ $('mArq').onchange=function(){var fs0=[].slice.call(this.files||[]);this.value='
  if(!fs.length){toast('Não achei músicas nesses arquivos');return}mGuarda(fs)})};
 function mGuarda(fs){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  toast('Guardando '+fs.length+' música(s)…');var base=Date.now();
- mTx('readwrite').then(function(st){fs.forEach(function(f,i){var nm=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim(),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}
+ mTx('readwrite').then(function(st){fs.forEach(function(f,i){var nm=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().replace(/^\d{1,3}\s*[-.)]\s*/,''),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}
   st.put({id:'m'+base+'_'+i,nome:nm,artista:art,tam:f.size,ordem:base+i,blob:f})});
   st.transaction.oncomplete=function(){toast(fs.length+' música(s) guardada(s) neste aparelho');mCarrega()};
   st.transaction.onerror=st.transaction.onabort=function(){toast('Não consegui guardar: o aparelho pode estar sem espaço');mCarrega()}}).catch(function(){toast('Este navegador não deixou guardar músicas')})}
