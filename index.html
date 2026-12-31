@@ -194,6 +194,15 @@ body.vApp #top{display:none}
 body.semClima #wxCard,body.semClima #clima{display:none!important}
 body.semClima #v-inicio #home{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:'clk spd'}
 @media (orientation:portrait){body.semClima #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-areas:'clk' 'spd'}}
+/* v15: velocímetro à esquerda (lado do motorista), relógio à direita; linha de cima maior */
+#v-inicio #home{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:'spd wx clk'}
+body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:'spd clk'}
+@media (orientation:portrait){#v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-areas:'spd' 'clk' 'wx'}body.semClima #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-areas:'spd' 'clk'}}
+#top{gap:14px;padding:8px 16px}
+#menuBtn{font-size:32px;padding:8px 20px;border-radius:14px}
+#zBtns{gap:10px}#zBtns button{font-size:22px;padding:10px 18px;border-radius:14px}
+.upb,.fsb{font-size:20px;padding:11px 18px;border-radius:14px}
+@media (orientation:landscape) and (max-height:560px){#top{gap:12px;padding:6px 14px}#menuBtn{font-size:30px;padding:7px 18px}#zBtns button{font-size:21px;padding:9px 16px}.upb,.fsb{font-size:21px;padding:9px 16px}}
 </style>
 </head>
 <body>
@@ -468,14 +477,33 @@ setInterval(relogio,10000);
 var gpsOn=false,ultimaPos=null,ultG=null;
 function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
 var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t}
-var gpsW=null,gpsT=0;
-function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;gpsT=Date.now();
- gpsW=navigator.geolocation.watchPosition(function(p){var c=p.coords,now=p.timestamp||Date.now(),v=(c.speed!=null&&!isNaN(c.speed)&&c.speed>=0)?c.speed*3.6:null;if(ultG){var dd=distM(ultG.lat,ultG.lon,c.latitude,c.longitude),dt=(now-ultG.t)/1000;if(v==null&&dt>0.5)v=dd/dt*3.6}ultG={lat:c.latitude,lon:c.longitude,t:now};gpsT=Date.now();mostraVel(v==null||v<1?0:v);$('velHome').classList.add('on');$('velSt').textContent='';
-  if(!ultimaPos){ultimaPos=p.coords;clima(p.coords.latitude,p.coords.longitude)}ultimaPos=p.coords},
-  function(e){if(e&&e.code===1){mostraVel(null);$('velHome').classList.remove('on');$('velSt').textContent='GPS sem permissão. Toque para ligar';try{navigator.geolocation.clearWatch(gpsW)}catch(x){}gpsOn=false}else{$('velSt').textContent='Procurando o sinal do GPS…'}},{enableHighAccuracy:true,maximumAge:0,timeout:8000})}
-function reiniciaGps(){try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}gpsOn=false;gpsW=null;ligaGps()}
-setInterval(function(){if(document.visibilityState!=='visible'||!gpsOn)return;var p=Date.now()-gpsT;if(p>4000){mostraVel(0)}if(p>7000){reiniciaGps()}},2000);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reiniciaGps()});
+var gpsW=null,gpsT=0,gBuf=[],gUnico=0,gIntv=[],gAcc=0,gFonte='',velNum=null,diagAte=0,ultRein=0;
+// velocidade pelas posições: reta entre a 1a e a última posição dos últimos ~5 s (não soma ruído)
+function velPorPosicoes(){if(gBuf.length<2)return null;var z=gBuf[gBuf.length-1],b=gBuf.filter(function(x){return z.t-x.t<=5000&&x.acc<=60});if(b.length<2)return null;
+ var a=b[0];z=b[b.length-1];var dt=(z.t-a.t)/1000;if(dt<1.5)return null;var d=distM(a.lat,a.lon,z.lat,z.lon),ruido=Math.max(3,(a.acc+z.acc)/4);if(d<ruido)return 0;return d/dt*3.6}
+function diagGps(){if(Date.now()>diagAte)return;var m=gIntv.length?gIntv.reduce(function(a,b){return a+b},0)/gIntv.length:0;
+ $('velSt').textContent='Sinal a cada '+m.toFixed(1).replace('.',',')+' s · precisão '+Math.round(gAcc)+' m · '+(gFonte||'aguardando')}
+function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.timestamp))?p.timestamp:ag;
+ if(gpsT){gIntv.push((ag-gpsT)/1000);if(gIntv.length>10)gIntv.shift()}gpsT=ag;gAcc=c.accuracy||0;
+ var u=gBuf[gBuf.length-1];
+ if(!u||u.lat!==c.latitude||u.lon!==c.longitude){if(u&&ts<=u.t)ts=u.t+(ag-gUnico||1000);gBuf.push({lat:c.latitude,lon:c.longitude,t:ts,acc:c.accuracy||0});gUnico=ag}
+ while(gBuf.length>2&&gBuf[gBuf.length-1].t-gBuf[0].t>8000)gBuf.shift();
+ var sp=(c.speed!=null&&isFinite(c.speed)&&c.speed>=0)?c.speed*3.6:null,vp=velPorPosicoes(),v;
+ if(sp!=null&&(sp>=2||vp==null||vp<12)){v=sp;gFonte='velocidade do GPS'}
+ else if(ag-gUnico>3000){v=0;gFonte='parado'}
+ else if(vp!=null){v=vp;gFonte='calculada pelas posições'}
+ else v=velNum;
+ velNum=v;mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps();
+ if(!ultimaPos){ultimaPos=c;clima(c.latitude,c.longitude)}ultimaPos=c}
+function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
+ gpsW=navigator.geolocation.watchPosition(novaPos,
+  function(e){if(e&&e.code===1){mostraVel(null);$('velHome').classList.remove('on');$('velSt').textContent='GPS sem permissão. Toque para ligar';try{navigator.geolocation.clearWatch(gpsW)}catch(x){}gpsOn=false}else if(!gpsT||Date.now()-gpsT>10000){$('velSt').textContent='Procurando o sinal do GPS…'}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+function reiniciaGps(){ultRein=Date.now();try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}gpsOn=false;gpsW=null;ligaGps()}
+// sem sinal: segura o último valor por 10 s (sem cair para zero), depois mostra --; só reinicia o GPS se ficar 20 s sem nada
+setInterval(function(){if(document.visibilityState!=='visible'||!gpsOn||!gpsT)return;var ag=Date.now(),p=ag-gpsT;
+ if(p>10000){mostraVel(null);$('velHome').classList.remove('on');if(ag>diagAte)$('velSt').textContent='Procurando o sinal do GPS…'}
+ if(p>20000&&ag-ultRein>30000)reiniciaGps();diagGps()},1000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&(!gpsT||Date.now()-gpsT>5000))reiniciaGps()});
 // Tela acesa
 var wl=null;function telaAcesa(){if(!CFG.acesa||!('wakeLock' in navigator))return;navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')telaAcesa()});
@@ -500,7 +528,7 @@ setInterval(function(){clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.
 function desenhaRailApps(){var b=$('railApps');if(!b)return;var fv=CFG.apps.filter(function(a){return a.fav&&a.id!=='mapa'&&!a.interno});b.innerHTML=fv.map(function(a){return '<button data-ap="'+esc(a.id)+'"><span>'+esc(a.ic||'⭐')+'</span>'+esc(a.nome)+'</button>'}).join('');b.querySelectorAll('button').forEach(function(x){x.onclick=function(){document.body.classList.remove('menu');var a=appPor(x.getAttribute('data-ap'));if(a)abrir(a)}})}
 $('menuBtn').onclick=function(){desenhaRailApps();document.body.classList.toggle('menu')};$('menuFundo').onclick=function(){document.body.classList.remove('menu')};
 function tudo(){desenhaApps();desenhaRailApps();desenhaRadios();desenhaContatos();marcaAjustes();aplicaAjustes();estadoPlayer()}
-$('spdCard').onclick=function(){ligaGps()};
+$('spdCard').onclick=function(){ligaGps();diagAte=Date.now()+60000;diagGps()};
 function aplicaZoom(){var z=CFG.zoom||1;document.documentElement.style.setProperty('--z',z);document.body.classList.toggle('estreito',innerWidth/z<=1000)}
 addEventListener('resize',aplicaZoom);
 function mudaZoom(d){var z=Math.round(((CFG.zoom||1)+d)*10)/10;z=Math.max(0.8,Math.min(1.8,z));CFG.zoom=z;salva();aplicaZoom();toast('Tamanho da tela: '+Math.round(z*100)+'%')}
