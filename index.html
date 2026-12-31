@@ -313,6 +313,12 @@ body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr
       <div class="opt"><div class="l">Relógio</div><div class="seg" data-k="h24"><button data-v="1">24 horas</button><button data-v="0">12 horas</button></div></div>
       <div class="opt"><div class="l">Restaurar os apps padrão<small>Volta a lista original de apps (rádios e contatos continuam).</small></div><button class="btn2" id="ajReset">Restaurar</button></div>
 
+      <h3>Velocidade do celular na central</h3>
+      <p class="muted" style="margin:0 0 10px">O GPS da central é lento: manda a posição só a cada 6 ou 7 segundos. Com o celular roteando a internet para a central e o painel aberto no celular, o celular manda a velocidade dele para a central a cada segundo. Só a velocidade vai, protegida pelo código.</p>
+      <div class="opt"><div class="l">Este aparelho é</div><div class="seg" id="ptPapel"><button data-v="">Desligado</button><button data-v="envia">O celular</button><button data-v="recebe">A central</button></div></div>
+      <div class="opt" id="ptCodBox"><div class="l">Código de pareamento<small id="ptEnvia">Na central, escolha "A central" e digite este código.</small><small id="ptRecebe">É o código que aparece no celular.</small></div><div style="display:flex;align-items:center;gap:12px"><b id="ptCod" style="font-size:30px;letter-spacing:4px;color:var(--tx)">------</b><button class="btn2" id="ptMuda">Trocar</button></div></div>
+      <div class="opt"><div class="l">Situação<small id="ptSt">Desligado.</small></div></div>
+
       <h3>Como usar no carro</h3>
       <div class="guide">
         <p><b>Som pelo Bluetooth:</b> com o celular pareado ao carro, a voz do Radar &amp; Rota, as rádios e as ligações já saem pelos alto-falantes. O painel não precisa de configuração para isso.</p>
@@ -485,7 +491,7 @@ function velPorPosicoes(){if(gBuf.length<2)return null;var z=gBuf[gBuf.length-1]
  if(!a)return null;var dt=(z.t-a.t)/1000,d=distM(a.lat,a.lon,z.lat,z.lon);if(d<2)return 0;return d/dt*3.6}
 var gLat=[];
 function diagGps(){if(Date.now()>diagAte)return;var m=gIntv.length?gIntv.reduce(function(a,b){return a+b},0)/gIntv.length:0,l=gLat.length?gLat.reduce(function(a,b){return a+b},0)/gLat.length:null;
- $('velSt').textContent='v17 · sinal a cada '+m.toFixed(1).replace('.',',')+' s'+(l!=null&&Math.abs(l)<30?' · chega com '+l.toFixed(1).replace('.',',')+' s de atraso':'')+' · precisão '+Math.round(gAcc)+' m · '+(gFonte||'aguardando')}
+ $('velSt').textContent='v18 · '+(ptAtivo()?'velocidade do celular · ':'')+'sinal a cada '+m.toFixed(1).replace('.',',')+' s'+(l!=null&&Math.abs(l)<30?' · chega com '+l.toFixed(1).replace('.',',')+' s de atraso':'')+' · precisão '+Math.round(gAcc)+' m · '+(gFonte||'aguardando')}
 function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.timestamp))?p.timestamp:ag;
  if(gpsT){gIntv.push((ag-gpsT)/1000);if(gIntv.length>10)gIntv.shift()}if(p.timestamp>0){gLat.push((ag-p.timestamp)/1000);if(gLat.length>10)gLat.shift()}gpsT=ag;gAcc=c.accuracy||0;
  var u=gBuf[gBuf.length-1];
@@ -496,7 +502,7 @@ function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.t
  else if(ag-gUnico>3000){v=0;gFonte='parado'}
  else if(vp!=null){v=vp;gFonte='calculada pelas posições'}
  else v=velNum;
- velNum=v;mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps();
+ velNum=v;ptEnvia(v);if(!ptAtivo()){mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps()}
  if(!ultimaPos){ultimaPos=c;clima(c.latitude,c.longitude)}ultimaPos=c}
 function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
  gpsW=navigator.geolocation.watchPosition(novaPos,
@@ -504,9 +510,66 @@ function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
 function reiniciaGps(){ultRein=Date.now();try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}gpsOn=false;gpsW=null;ligaGps()}
 // sem sinal: segura o último valor por 10 s (sem cair para zero), depois mostra --; só reinicia o GPS se ficar 20 s sem nada
 setInterval(function(){if(document.visibilityState!=='visible'||!gpsOn||!gpsT)return;var ag=Date.now(),p=ag-gpsT;
- if(p>10000){mostraVel(null);$('velHome').classList.remove('on');if(ag>diagAte)$('velSt').textContent='Procurando o sinal do GPS…'}
+ if(p>10000&&!ptAtivo()){mostraVel(null);$('velHome').classList.remove('on');if(ag>diagAte)$('velSt').textContent='Procurando o sinal do GPS…'}
  if(p>20000&&ag-ultRein>30000)reiniciaGps();diagGps()},1000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&(!gpsT||Date.now()-gpsT>5000))reiniciaGps()});
+// Ponte celular -> central: o celular manda a velocidade do GPS dele, a central mostra no lugar do GPS próprio
+var PONTE_BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+var PT={papel:'',cod:''};try{PT=JSON.parse(localStorage.getItem('pcPonte'))||PT}catch(e){}
+var ptKey=null,ptTopico='',ptConns=[],ptUlt=0,ptVel=null,ptVistos={},ptEnvT=0;
+function ptSalva(){try{localStorage.setItem('pcPonte',JSON.stringify(PT))}catch(e){}}
+function ptHex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function ptPrepara(cod){var enc=new TextEncoder();
+ return crypto.subtle.digest('SHA-256',enc.encode('pdc-topico:'+cod)).then(function(h){ptTopico='pdc/'+ptHex(h).slice(0,32);
+  return crypto.subtle.importKey('raw',enc.encode(cod),'PBKDF2',false,['deriveKey'])}).then(function(base){
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('painel-do-carro-ponte'),iterations:60000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}).then(function(k){ptKey=k})}
+// MQTT 3.1.1 mínimo sobre WebSocket
+function ptStr(s){var b=new TextEncoder().encode(s);return [b.length>>8,b.length&255].concat(Array.from(b))}
+function ptLen(n){var o=[];do{var d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+function ptPacote(tipo,corpo){return new Uint8Array([tipo].concat(ptLen(corpo.length),corpo))}
+function ptConecta(url){var c={url:url,ws:null,ok:false,buf:new Uint8Array(0),ping:null,vivo:true};ptConns.push(c);
+ function abre(){if(!c.vivo)return;var ws;try{ws=new WebSocket(url,['mqtt'])}catch(e){setTimeout(abre,5000);return}c.ws=ws;ws.binaryType='arraybuffer';
+  ws.onopen=function(){var id='pdc'+Math.random().toString(36).slice(2,10);
+   ws.send(ptPacote(0x10,ptStr('MQTT').concat([4,2,0,30],ptStr(id))))};
+  ws.onmessage=function(ev){var d=new Uint8Array(ev.data),n=new Uint8Array(c.buf.length+d.length);n.set(c.buf);n.set(d,c.buf.length);c.buf=n;
+   while(c.buf.length>=2){var mult=1,len=0,i=1,b;do{if(i>=c.buf.length)return;b=c.buf[i++];len+=(b&127)*mult;mult*=128}while(b&128);
+    if(c.buf.length<i+len)return;var tipo=c.buf[0],corpo=c.buf.slice(i,i+len);c.buf=c.buf.slice(i+len);
+    if((tipo&0xF0)===0x20){c.ok=true;if(PT.papel==='recebe')ws.send(ptPacote(0x82,[0,1].concat(ptStr(ptTopico),[0])));
+     clearInterval(c.ping);c.ping=setInterval(function(){try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);ptEstado()}
+    else if((tipo&0xF0)===0x30){var tl=(corpo[0]<<8)|corpo[1],p=2+tl+(((tipo>>1)&3)?2:0);ptRecebe(corpo.slice(p))}}};
+  ws.onclose=function(){c.ok=false;clearInterval(c.ping);ptEstado();if(c.vivo)setTimeout(abre,3000)};
+  ws.onerror=function(){try{ws.close()}catch(e){}}}
+ abre()}
+function ptPara(){ptConns.forEach(function(c){c.vivo=false;clearInterval(c.ping);try{c.ws&&c.ws.close()}catch(e){}});ptConns=[];ptVel=null;ptUlt=0}
+function ptInicia(){ptPara();if(!PT.papel||!/^\d{6}$/.test(PT.cod||''))return ptEstado();
+ ptPrepara(PT.cod).then(function(){PONTE_BROKERS.forEach(ptConecta);ptEstado()}).catch(function(){ptEstado('Este aparelho não aceita a ligação segura')})}
+// celular: chamado a cada posição do GPS próprio
+function ptEnvia(v){if(PT.papel!=='envia'||!ptKey||v==null)return;var ag=Date.now();if(ag-ptEnvT<450)return;ptEnvT=ag;
+ var iv=crypto.getRandomValues(new Uint8Array(12)),msg=new TextEncoder().encode(JSON.stringify({v:Math.round(v*10)/10,t:ag}));
+ crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ptKey,msg).then(function(ct){var pl=new Uint8Array(12+ct.byteLength);pl.set(iv);pl.set(new Uint8Array(ct),12);
+  var corpo=ptStr(ptTopico).concat(Array.from(pl)),pk=ptPacote(0x30,corpo);ptConns.forEach(function(c){if(c.ok)try{c.ws.send(pk)}catch(e){}});ptUlt=ag;ptEstado()})}
+// central: velocidade que chegou do celular
+function ptRecebe(pl){if(PT.papel!=='recebe'||!ptKey||pl.length<29)return;
+ crypto.subtle.decrypt({name:'AES-GCM',iv:pl.slice(0,12)},ptKey,pl.slice(12)).then(function(b){var j=JSON.parse(new TextDecoder().decode(b));
+  if(!j||typeof j.v!=='number'||ptVistos[j.t])return;ptVistos[j.t]=1;if(j.t<ptUlt)return;ptUlt=j.t;ptUltLocal=Date.now();ptVel=j.v;
+  mostraVel(j.v<2?0:j.v);$('velHome').classList.add('on');gFonte='celular';diagGps();ptEstado()}).catch(function(){})}
+var ptUltLocal=0;
+function ptAtivo(){return PT.papel==='recebe'&&ptUltLocal&&Date.now()-ptUltLocal<4000}
+function ptEstado(erro){var e=$('ptSt');if(!e)return;var on=ptConns.some(function(c){return c.ok});
+ $('ptCod').textContent=PT.cod||'------';
+ document.querySelectorAll('#ptPapel button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===(PT.papel||''))});
+ $('ptCodBox').style.display=PT.papel?'':'none';$('ptEnvia').style.display=PT.papel==='envia'?'':'none';$('ptRecebe').style.display=PT.papel==='recebe'?'':'none';
+ var t=erro||(!PT.papel?'Desligado.':!on?'Conectando…':PT.papel==='envia'?(ptUlt&&Date.now()-ptUlt<4000?'Enviando a velocidade para a central.':'Conectado. Esperando o GPS deste celular.'):(ptAtivo()?'Recebendo a velocidade do celular.':'Conectado. Esperando o celular (abra o painel nele).'));
+ e.textContent=t}
+function ptNovoCod(){return String(Math.floor(100000+Math.random()*900000))}
+function ptPedeCod(){var c=prompt('Digite o código de 6 números que aparece no celular (Ajustes > Velocidade do celular)');c=(c||'').replace(/\D/g,'');if(c.length!==6){toast('O código tem 6 números');return null}return c}
+document.querySelectorAll('#ptPapel button').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v');
+ if(v==='envia'){if(PT.papel!=='envia'||!/^\d{6}$/.test(PT.cod||''))PT.cod=ptNovoCod()}
+ if(v==='recebe'){var c=ptPedeCod();if(!c)return;PT.cod=c}
+ PT.papel=v;ptSalva();ptInicia()}});
+$('ptMuda').onclick=function(){if(PT.papel==='envia')PT.cod=ptNovoCod();else{var c=ptPedeCod();if(!c)return;PT.cod=c}ptSalva();ptInicia()};
+ptInicia();setInterval(ptEstado,2000);
+
 // Tela acesa
 var wl=null;function telaAcesa(){if(!CFG.acesa||!('wakeLock' in navigator))return;navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')telaAcesa()});
