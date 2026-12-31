@@ -189,6 +189,11 @@ body.vApp #top{display:none}
 #v-inicio .wx #wxD{font-size:clamp(18px,min(5.6vh,2.7vw),34px);font-weight:600}
 #v-inicio .wx .d{font-size:clamp(15px,min(4.6vh,2.1vw),28px);flex-direction:column;align-items:center;gap:4px;margin-top:8px;color:var(--tx)}
 @media (orientation:portrait){#v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-areas:'clk' 'spd' 'wx'}#v-inicio #velHome{width:clamp(110px,40vw,260px);height:clamp(110px,40vw,260px)}#v-inicio #velHome b{font-size:clamp(40px,13vw,100px)}#hBig{font-size:clamp(44px,16vw,110px)}}
+
+/* v14: sem internet, esconde o clima */
+body.semClima #wxCard,body.semClima #clima{display:none!important}
+body.semClima #v-inicio #home{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:'clk spd'}
+@media (orientation:portrait){body.semClima #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-areas:'clk' 'spd'}}
 </style>
 </head>
 <body>
@@ -481,13 +486,14 @@ var climaT=0;
 function clima(lat,lon){if(Date.now()-climaT<10*60*1000&&arguments.length<3&&climaT&&!lat)return;climaT=Date.now();
  lat=lat||-25.4428;lon=lon||-49.0628;
  fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=1&wind_speed_unit=kmh')
- .then(function(r){return r.json()}).then(function(j){if(!j||!j.current)throw 0;try{localStorage.setItem('pcWx',JSON.stringify({t:Date.now(),j:j}))}catch(e){}mostraClima(j,0)})
- .catch(function(){var g=null;try{g=JSON.parse(localStorage.getItem('pcWx')||'null')}catch(e){}if(g&&g.j)mostraClima(g.j,g.t);else $('clima').textContent='Clima indisponível'})}
+ .then(function(r){return r.json()}).then(function(j){if(!j||!j.current)throw 0;try{localStorage.setItem('pcWx',JSON.stringify({t:Date.now(),j:j}))}catch(e){}document.body.classList.remove('semClima');mostraClima(j,0)})
+ .catch(function(){document.body.classList.add('semClima');$('clima').textContent=''})}
+setInterval(function(){if(document.body.classList.contains('semClima')&&navigator.onLine){climaT=0;clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)}},60000);
 function mostraClima(j,ant){var c=j.current,w=WMO[c.weather_code]||['🌡️',''],dl=j.daily||{};
   $('clima').textContent=w[0]+' '+Math.round(c.temperature_2m)+'°';$('clima').classList.remove('muted');
   $('wxT').textContent=Math.round(c.temperature_2m)+'°';$('wxD').textContent=w[0]+' '+w[1];
   $('wxX').innerHTML='<span>Sensação '+Math.round(c.apparent_temperature)+'°</span><span>💨 '+Math.round(c.wind_speed_10m)+' km/h</span><span>💧 '+c.relative_humidity_2m+'%</span>'+(dl.temperature_2m_max?'<span>Hoje '+Math.round(dl.temperature_2m_min[0])+'° a '+Math.round(dl.temperature_2m_max[0])+'°</span>':'')+(dl.precipitation_probability_max&&dl.precipitation_probability_max[0]!=null?'<span>☔ '+dl.precipitation_probability_max[0]+'% de chuva</span>':'');var hh=ant?new Date(ant):null;if(hh){var lb=' · última leitura '+hh.getHours()+'h'+('0'+hh.getMinutes()).slice(-2);$('clima').textContent+=' ⏱';$('wxD').textContent+=lb}}
-function redeMudou(){document.body.classList.toggle('semnet',!navigator.onLine);if(navigator.onLine){climaT=0;clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)}}
+function redeMudou(){document.body.classList.toggle('semnet',!navigator.onLine);if(!navigator.onLine)document.body.classList.add('semClima');if(navigator.onLine){climaT=0;clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)}}
 addEventListener('online',redeMudou);addEventListener('offline',redeMudou);
 setInterval(function(){clima(ultimaPos&&ultimaPos.latitude,ultimaPos&&ultimaPos.longitude,1)},15*60*1000);
 // Início
@@ -507,7 +513,7 @@ $('fsBtn').onclick=telaCheia;
 function atualizaApp(){if(!navigator.onLine){toast('Sem internet: atualize quando tiver sinal');return}toast('Atualizando o painel…');var fim=function(){location.reload()};try{var p=[];if('serviceWorker' in navigator)p.push(navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()}).catch(function(){}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('painel-do-carro-')===0}).map(function(k){return caches.delete(k)}))}).catch(function(){}));Promise.all(p).then(function(){setTimeout(fim,400)},fim)}catch(e){fim()}}
 $('upBtn').onclick=atualizaApp;
 (function(){var carro=matchMedia('(orientation:landscape) and (max-height:720px)').matches&&matchMedia('(pointer:coarse)').matches,inst=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;if(!carro||inst||CFG.autoFs===false)return;var f=function(ev){document.removeEventListener('pointerup',f,true);if(ev.target&&ev.target.closest&&ev.target.closest('#fsBtn'))return;if(!emTelaCheia()){var d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){try{var p=r.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}}};document.addEventListener('pointerup',f,true)})();document.addEventListener('fullscreenchange',botaoFs);document.addEventListener('webkitfullscreenchange',botaoFs);
-document.body.classList.add('vInicio');carrega();aplicaZoom();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
+document.body.classList.add('vInicio');if(!navigator.onLine)document.body.classList.add('semClima');carrega();aplicaZoom();tudo();relogio();document.body.classList.toggle('semnet',!navigator.onLine);clima();sincroniza();
 if(CFG.abreMapa)abrirMapa();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
