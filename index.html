@@ -331,7 +331,7 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 21</small></h2>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 22</small></h2>
       <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
       <div class="opt"><div class="l">Mapa da tela inicial no modo escuro<small>O Radar &amp; Rota da tela inicial sempre abre escuro.</small></div><div class="sw" data-k="mapaEscuro"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
@@ -343,9 +343,9 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
       <div class="opt"><div class="l">Restaurar os apps padrão<small>Volta a lista original de apps (rádios e contatos continuam).</small></div><button class="btn2" id="ajReset">Restaurar</button></div>
 
       <h3>Velocidade do celular na central</h3>
-      <p class="muted" style="margin:0 0 10px">O GPS da central é lento: manda a posição só a cada 6 ou 7 segundos. Com o celular roteando a internet para a central e o painel aberto no celular, o celular manda a velocidade dele para a central a cada segundo. Só a velocidade vai, protegida pelo código.</p>
+      <p class="muted" style="margin:0 0 10px">O GPS da central é lento: manda a posição só a cada 6 ou 7 segundos. Com o celular roteando a internet para a central e o painel aberto no celular, o celular manda a velocidade dele para a central a cada segundo. Com o código de 10 letras e números, o celular manda também a posição, e o mapa da tela inicial da central anda com o GPS do celular. A velocidade e a posição passam por um servidor público, cifradas com o código: sem ele, o servidor não consegue ler.</p>
       <div class="opt"><div class="l">Este aparelho é</div><div class="seg" id="ptPapel"><button data-v="">Desligado</button><button data-v="envia">O celular</button><button data-v="recebe">A central</button></div></div>
-      <div class="opt" id="ptCodBox"><div class="l">Código de pareamento<small id="ptEnvia">Na central, escolha "A central" e digite este código.</small><small id="ptRecebe">É o código que aparece no celular.</small></div><div style="display:flex;align-items:center;gap:12px"><b id="ptCod" style="font-size:30px;letter-spacing:4px;color:var(--tx)">------</b><button class="btn2" id="ptMuda">Trocar</button></div></div>
+      <div class="opt" id="ptCodBox"><div class="l">Código de pareamento<small id="ptEnvia">Na central, escolha "A central" e digite este código.</small><small id="ptRecebe">É o código que aparece no celular.</small><small id="ptVelho" style="color:var(--gold2)">Este é o código antigo, só da velocidade. Toque em Trocar para gerar o novo e ter também o mapa andando com o celular.</small></div><div style="display:flex;align-items:center;gap:12px"><b id="ptCod" style="font-size:26px;letter-spacing:2px;color:var(--tx)">------</b><button class="btn2" id="ptMuda">Trocar</button></div></div>
       <div class="opt"><div class="l">Situação<small id="ptSt">Desligado.</small></div></div>
 
       <h3>Como usar no carro</h3>
@@ -431,13 +431,13 @@ $('fHintX').onclick=function(){$('fHint').style.display='none'};
 $('goMap').onclick=abrirMapa;
 // Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
 function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
- if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL)}}
+ if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL);geoGancho(f)}}
  else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
 function espelhaVel(){var f=$('frHome');try{var d=f.contentDocument;if(!d||!d.head||d.getElementById('pcSemHud'))return;var st=d.createElement('style');st.id='pcSemHud';st.textContent='#hud{display:none!important}';d.head.appendChild(st)}catch(e){}}
 setInterval(espelhaVel,1000);
 // mapa da tela inicial abre no modo escuro (usa o próprio botão de tema do Radar & Rota, sem mexer no código dele)
 function mapaEscuro(){if(CFG.mapaEscuro===false)return;try{var c=JSON.parse(localStorage.getItem('mrCfg')||'null');if(c&&c.tema!=='escuro'){c.tema='escuro';localStorage.setItem('mrCfg',JSON.stringify(c))}}catch(e){}}
-$('frHome').addEventListener('load',function(){if(CFG.mapaEscuro===false)return;var f=this,n=0,t=setInterval(function(){n++;try{var b=f.contentDocument&&f.contentDocument.getElementById('bTema');if(b){clearInterval(t);if(b.textContent.trim()==='☾')b.click()}}catch(e){clearInterval(t)}if(n>20)clearInterval(t)},300)});
+$('frHome').addEventListener('load',function(){var fh=this;setTimeout(function(){try{if(!geoPegou&&!geoRecarregou&&PT.papel==='recebe'&&fh.contentWindow.location.pathname.indexOf('radar-e-rota')>=0){geoRecarregou=true;fh.contentWindow.__pcVelha=1;fh.contentWindow.location.reload();geoGancho(fh)}}catch(e){}},4000);if(CFG.mapaEscuro===false)return;var f=this,n=0,t=setInterval(function(){n++;try{var b=f.contentDocument&&f.contentDocument.getElementById('bTema');if(b){clearInterval(t);if(b.textContent.trim()==='☾')b.click()}}catch(e){clearInterval(t)}if(n>20)clearInterval(t)},300)});
 $('mapVolta').onclick=function(){document.body.classList.remove('mapaCheio')};
 
 // Tiles
@@ -542,7 +542,7 @@ function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.t
  else if(ag-gUnico>3000){v=0;gFonte='parado'}
  else if(vp!=null){v=vp;gFonte='calculada pelas posições'}
  else v=velNum;
- velNum=v;ptEnvia(v);if(!ptAtivo()){mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');$('velMapa').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps()}
+ velNum=v;ptEnvia(v,c);if(!ptAtivo()){mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');$('velMapa').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps()}
  if(!ultimaPos){ultimaPos=c;clima(c.latitude,c.longitude)}ultimaPos=c}
 function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
  gpsW=navigator.geolocation.watchPosition(novaPos,
@@ -581,30 +581,41 @@ function ptConecta(url){var c={url:url,ws:null,ok:false,buf:new Uint8Array(0),pi
   ws.onerror=function(){try{ws.close()}catch(e){}}}
  abre()}
 function ptPara(){ptConns.forEach(function(c){c.vivo=false;clearInterval(c.ping);try{c.ws&&c.ws.close()}catch(e){}});ptConns=[];ptVel=null;ptUlt=0}
-function ptInicia(){ptPara();if(!PT.papel||!/^\d{6}$/.test(PT.cod||''))return ptEstado();
+function ptInicia(){ptPara();if(!PT.papel||!ptCodOk(PT.cod))return ptEstado();
  ptPrepara(PT.cod).then(function(){PONTE_BROKERS.forEach(ptConecta);ptEstado()}).catch(function(){ptEstado('Este aparelho não aceita a ligação segura')})}
 // celular: chamado a cada posição do GPS próprio
-function ptEnvia(v){if(PT.papel!=='envia'||!ptKey||v==null)return;var ag=Date.now();if(ag-ptEnvT<450)return;ptEnvT=ag;
- var iv=crypto.getRandomValues(new Uint8Array(12)),msg=new TextEncoder().encode(JSON.stringify({v:Math.round(v*10)/10,t:ag}));
+function ptEnvia(v,c){if(PT.papel!=='envia'||!ptKey||v==null)return;var ag=Date.now();if(ag-ptEnvT<450)return;ptEnvT=ag;
+ var o={v:Math.round(v*10)/10,t:ag};if(c&&PT.cod.length===10){o.la=Math.round(c.latitude*1e6)/1e6;o.lo=Math.round(c.longitude*1e6)/1e6;o.ac=Math.round(c.accuracy||0);if(c.heading!=null&&isFinite(c.heading))o.h=Math.round(c.heading)}
+ var iv=crypto.getRandomValues(new Uint8Array(12)),msg=new TextEncoder().encode(JSON.stringify(o));
  crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ptKey,msg).then(function(ct){var pl=new Uint8Array(12+ct.byteLength);pl.set(iv);pl.set(new Uint8Array(ct),12);
   var corpo=ptStr(ptTopico).concat(Array.from(pl)),pk=ptPacote(0x30,corpo);ptConns.forEach(function(c){if(c.ok)try{c.ws.send(pk)}catch(e){}});ptUlt=ag;ptEstado()})}
 // central: velocidade que chegou do celular
 function ptRecebe(pl){if(PT.papel!=='recebe'||!ptKey||pl.length<29)return;
  crypto.subtle.decrypt({name:'AES-GCM',iv:pl.slice(0,12)},ptKey,pl.slice(12)).then(function(b){var j=JSON.parse(new TextDecoder().decode(b));
-  if(!j||typeof j.v!=='number'||ptVistos[j.t])return;ptVistos[j.t]=1;if(j.t<ptUlt)return;ptUlt=j.t;ptUltLocal=Date.now();ptVel=j.v;
+  if(!j||typeof j.v!=='number'||ptVistos[j.t])return;ptVistos[j.t]=1;if(j.t<ptUlt)return;ptUlt=j.t;ptUltLocal=Date.now();ptVel=j.v;if(typeof j.la==='number'&&typeof j.lo==='number'){ptPos=j;ptPosT=Date.now();geoEmpurra()}
   mostraVel(j.v<2?0:j.v);$('velHome').classList.add('on');$('velMapa').classList.add('on');gFonte='celular';diagGps();ptEstado()}).catch(function(){})}
-var ptUltLocal=0;
+var ptUltLocal=0,ptPos=null,ptPosT=0,geoCbs=[],geoPegou=false,geoRecarregou=false;
+function ptPosAtiva(){return PT.papel==='recebe'&&ptPosT&&Date.now()-ptPosT<4000}
+// Gancho no GPS do Radar & Rota embutido (mesma origem): ele recebe a posição do celular; se o celular parar, volta a receber o GPS da central
+function geoGancho(f){geoCbs=[];geoPegou=false;try{if(new URL(f.getAttribute('src'),location.href).origin!==location.origin)return}catch(e){return}var n=0;
+ (function tenta(){n++;try{var w=f.contentWindow;if(w&&!w.__pcVelha&&w.location.pathname.indexOf('radar-e-rota')>=0&&!w.__pcGeo){w.__pcGeo=1;var G=w.Geolocation.prototype,orig=G.watchPosition;
+   G.watchPosition=function(ok,err,o){geoPegou=true;geoCbs.push(ok);return orig.call(this,function(p){if(ptPosAtiva())return;try{ok(p)}catch(e){}},err,o)};return}}catch(e){}
+  if(n<3000)setTimeout(tenta,0)})()}
+function geoEmpurra(){if(!ptPos||!geoCbs.length)return;var p={coords:{latitude:ptPos.la,longitude:ptPos.lo,accuracy:ptPos.ac||10,altitude:null,altitudeAccuracy:null,heading:ptPos.h==null?null:ptPos.h,speed:ptPos.v/3.6},timestamp:Date.now()};
+ geoCbs.forEach(function(ok){try{ok(p)}catch(e){}})}
 function ptAtivo(){return PT.papel==='recebe'&&ptUltLocal&&Date.now()-ptUltLocal<4000}
 function ptEstado(erro){var e=$('ptSt');if(!e)return;var on=ptConns.some(function(c){return c.ok});
- $('ptCod').textContent=PT.cod||'------';
+ $('ptCod').textContent=ptCodTxt(PT.cod);$('ptVelho').style.display=(PT.papel==='envia'&&PT.cod&&PT.cod.length===6)?'':'none';
  document.querySelectorAll('#ptPapel button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===(PT.papel||''))});
  $('ptCodBox').style.display=PT.papel?'':'none';$('ptEnvia').style.display=PT.papel==='envia'?'':'none';$('ptRecebe').style.display=PT.papel==='recebe'?'':'none';
- var t=erro||(!PT.papel?'Desligado.':!on?'Conectando…':PT.papel==='envia'?(ptUlt&&Date.now()-ptUlt<4000?'Enviando a velocidade para a central.':'Conectado. Esperando o GPS deste celular.'):(ptAtivo()?'Recebendo a velocidade do celular.':'Conectado. Esperando o celular (abra o painel nele).'));
+ var t=erro||(!PT.papel?'Desligado.':!on?'Conectando…':PT.papel==='envia'?(ptUlt&&Date.now()-ptUlt<4000?(PT.cod.length===10?'Enviando a velocidade e a posição para a central.':'Enviando a velocidade para a central.'):'Conectado. Esperando o GPS deste celular.'):(ptAtivo()?(ptPosAtiva()?'Recebendo a velocidade e a posição do celular.':'Recebendo a velocidade do celular.'):'Conectado. Esperando o celular (abra o painel nele).'));
  e.textContent=t}
-function ptNovoCod(){return String(Math.floor(100000+Math.random()*900000))}
-function ptPedeCod(){var c=prompt('Digite o código de 6 números que aparece no celular (Ajustes > Velocidade do celular)');c=(c||'').replace(/\D/g,'');if(c.length!==6){toast('O código tem 6 números');return null}return c}
+var PT_ALF='ABCDEFGHJKMNPQRSTUVWXYZ23456789';function ptNovoCod(){var r=crypto.getRandomValues(new Uint8Array(10)),c='';for(var i=0;i<10;i++)c+=PT_ALF[r[i]%PT_ALF.length];return c}
+function ptCodOk(c){return /^(\d{6}|[A-Z2-9]{10})$/.test(c||'')}
+function ptCodTxt(c){return c&&c.length===10?c.slice(0,5)+'-'+c.slice(5):(c||'------')}
+function ptPedeCod(){var c=prompt('Digite o código que aparece no celular (Ajustes > Velocidade do celular). Pode digitar sem o tracinho.');c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!ptCodOk(c)){toast('Confira o código: são 10 letras e números');return null}return c}
 document.querySelectorAll('#ptPapel button').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v');
- if(v==='envia'){if(PT.papel!=='envia'||!/^\d{6}$/.test(PT.cod||''))PT.cod=ptNovoCod()}
+ if(v==='envia'){if(PT.papel!=='envia'||!ptCodOk(PT.cod)||PT.cod.length!==10)PT.cod=ptNovoCod()}
  if(v==='recebe'){var c=ptPedeCod();if(!c)return;PT.cod=c}
  PT.papel=v;ptSalva();ptInicia()}});
 $('ptMuda').onclick=function(){if(PT.papel==='envia')PT.cod=ptNovoCod();else{var c=ptPedeCod();if(!c)return;PT.cod=c}ptSalva();ptInicia()};
