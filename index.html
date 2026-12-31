@@ -319,7 +319,7 @@ body.mTocando.mapaHome #dBig{display:none}
           <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
         </div>
       </div>
-      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac,.zip,application/zip" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
       <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
       <div class="list" id="mLista"></div>
       <h3>Rádios</h3>
@@ -474,27 +474,44 @@ function mDesenha(){var l=$('mLista'),q=($('mBusca').value||'').toLowerCase();
   mTx('readwrite').then(function(st){st.delete(f.id);st.transaction.oncomplete=function(){mCarrega()}})}})}
 function mUsoMostra(){var t=mFaixas.reduce(function(a,f){return a+f.tam},0);var txt=mFaixas.length?mFaixas.length+' música(s) guardada(s) neste aparelho, '+Math.round(t/1048576)+' MB':'';
  if(navigator.storage&&navigator.storage.estimate&&mFaixas.length)navigator.storage.estimate().then(function(e){var livre=Math.max(0,(e.quota||0)-(e.usage||0));$('mUso').textContent=txt+'. Espaço livre para o painel: '+Math.round(livre/1073741824*10)/10+' GB.'});else $('mUso').textContent=txt}
-var M_EXT=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma|webm)$/i,M_TIPO={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',flac:'audio/flac',webm:'audio/webm',wma:'audio/x-ms-wma'};
-function mZip(file){return file.arrayBuffer().then(function(buf){var dv=new DataView(buf),u8=new Uint8Array(buf),n=buf.byteLength,e=-1;
- for(var i=n-22;i>=Math.max(0,n-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error('zip');
- var qt=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),out=[],p=cd,td=new TextDecoder('utf-8'),tl=new TextDecoder('latin1');
- for(var k=0;k<qt;k++){if(dv.getUint32(p,true)!==0x02014b50)break;var fl=dv.getUint16(p+8,true),met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
-  var nm=(fl&2048?td:td).decode(u8.subarray(p+46,p+46+nl));if(nm.indexOf('\ufffd')>=0)nm=tl.decode(u8.subarray(p+46,p+46+nl));out.push({nm:nm,met:met,cs:cs,lo:lo});p+=46+nl+xl+cl}
- return out.filter(function(x){return M_EXT.test(x.nm)&&x.nm.indexOf('__MACOSX')<0}).reduce(function(pr,x){return pr.then(function(lista){
-  var l=x.lo,d=l+30+dv.getUint16(l+26,true)+dv.getUint16(l+28,true),raw=new Blob([u8.subarray(d,d+x.cs)]),ext=x.nm.split('.').pop().toLowerCase(),nome=x.nm.split('/').pop();
-  var pb=x.met===0?Promise.resolve(raw):x.met===8?new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():Promise.resolve(null);
-  return pb.then(function(b){if(b)lista.push(new File([b],nome,{type:M_TIPO[ext]||'audio/mpeg'}));return lista})})},Promise.resolve([]))})}
-$('mArq').onchange=function(){var fs0=[].slice.call(this.files||[]);this.value='';if(!fs0.length)return;
- var zips=fs0.filter(function(f){return /\.zip$/i.test(f.name)}),soltos=fs0.filter(function(f){return !/\.zip$/i.test(f.name)});
- if(zips.length)toast('Abrindo a pasta compactada…',8000);
- zips.reduce(function(pr,z){return pr.then(function(a){return mZip(z).then(function(l){return a.concat(l)}).catch(function(){toast('Não consegui abrir '+z.name);return a})})},Promise.resolve(soltos)).then(function(fs){
- if(!fs.length){toast('Não achei músicas nesses arquivos');return}mGuarda(fs)})};
-function mGuarda(fs){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- toast('Guardando '+fs.length+' música(s)…');var base=Date.now();
- mTx('readwrite').then(function(st){fs.forEach(function(f,i){var nm=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().replace(/^\d{1,3}\s*[-.)]\s*/,''),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}
-  st.put({id:'m'+base+'_'+i,nome:nm,artista:art,tam:f.size,ordem:base+i,blob:f})});
-  st.transaction.oncomplete=function(){toast(fs.length+' música(s) guardada(s) neste aparelho');mCarrega()};
-  st.transaction.onerror=st.transaction.onabort=function(){toast('Não consegui guardar: o aparelho pode estar sem espaço');mCarrega()}}).catch(function(){toast('Este navegador não deixou guardar músicas')})}
+var M_EXT=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma|webm|mp4)$/i,M_TIPO={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',flac:'audio/flac',webm:'audio/webm',wma:'audio/x-ms-wma'};
+// Lê o .zip aos pedaços (não carrega o arquivo inteiro na memória): funciona com .zip grande no celular e na central
+function mLe(b,a,z){return b.slice(a,z).arrayBuffer().then(function(x){return new DataView(x)})}
+function mZipLista(file){var n=file.size,t=Math.min(n,65557);
+ return mLe(file,n-t,n).then(function(dv){var e=-1;for(var i=t-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('o arquivo não parece um .zip completo (pode não ter terminado de baixar)');
+  var qt=dv.getUint16(e+10,true),cdl=dv.getUint32(e+12,true),cd=dv.getUint32(e+16,true);
+  if(cd===0xffffffff||qt===0xffff)throw new Error('o .zip passa de 4 GB; divida em partes menores');
+  return mLe(file,cd,cd+cdl).then(function(c){var out=[],p=0,u8=new Uint8Array(c.buffer),td=new TextDecoder('utf-8'),tl=new TextDecoder('latin1');
+   for(var k=0;k<qt&&p+46<=c.byteLength;k++){if(c.getUint32(p,true)!==0x02014b50)break;
+    var met=c.getUint16(p+10,true),cs=c.getUint32(p+20,true),nl=c.getUint16(p+28,true),xl=c.getUint16(p+30,true),cl=c.getUint16(p+32,true),lo=c.getUint32(p+42,true),nb=u8.subarray(p+46,p+46+nl),nm=td.decode(nb);
+    if(nm.indexOf('\ufffd')>=0)nm=tl.decode(nb);out.push({nm:nm,met:met,cs:cs,lo:lo});p+=46+nl+xl+cl}
+   return out})})}
+function mZipItem(file,x){return mLe(file,x.lo,x.lo+30).then(function(h){if(h.getUint32(0,true)!==0x04034b50)throw new Error('item');
+  var d=x.lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=file.slice(d,d+x.cs),ext=x.nm.split('.').pop().toLowerCase(),nome=x.nm.split('/').pop();
+  var pb=x.met===0?Promise.resolve(raw):x.met===8?new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():Promise.reject(new Error('formato'));
+  return pb.then(function(b){return new File([b],nome,{type:M_TIPO[ext]||'audio/mpeg'})})})}
+function mNomeArt(nome){var nm=nome.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().replace(/^\d{1,3}\s*[-.)]\s*/,''),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}return {nome:nm||nome,artista:art}}
+var mSeq=0;
+function mSalva1(f){var na=mNomeArt(f.name),id='m'+Date.now()+'_'+(mSeq++);
+ return mTx('readwrite').then(function(st){return new Promise(function(ok,no){st.put({id:id,nome:na.nome,artista:na.artista,tam:f.size,ordem:Date.now()*1000+mSeq,blob:f});
+  st.transaction.oncomplete=function(){ok()};st.transaction.onerror=st.transaction.onabort=function(){no(st.transaction.error||new Error('espaço'))}})})}
+var mOcupado=false;
+$('mArq').onchange=function(){var sel=[].slice.call(this.files||[]);this.value='';if(!sel.length)return;
+ if(mOcupado){toast('Espere terminar de guardar as músicas anteriores');return}mOcupado=true;
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ var ok=0,falha=0,ignor=0,erroZip='',total=0,feito=0;
+ function prog(nome){$('mUso').textContent='Guardando '+feito+(total?' de '+total:'')+'… '+(nome||'')}
+ function fim(){mOcupado=false;mCarrega();var msg=ok?ok+' música(s) guardada(s) neste aparelho':'Nenhuma música foi guardada';if(falha)msg+='. '+falha+' não entraram (espaço ou arquivo com defeito)';if(erroZip)msg+='. Não consegui abrir o .zip: '+erroZip;if(!ok&&!erroZip&&ignor)msg+='. Os arquivos escolhidos não são músicas (MP3) nem .zip';toast(msg,9000)}
+ function guarda(f){feito++;prog(f.name);return mSalva1(f).then(function(){ok++},function(){falha++})}
+ var fila=Promise.resolve();
+ sel.forEach(function(arq){
+  if(/\.zip$/i.test(arq.name)||/zip/i.test(arq.type)){fila=fila.then(function(){$('mUso').textContent='Abrindo '+arq.name+'…';return mZipLista(arq).then(function(lista){
+    var mus=lista.filter(function(x){return M_EXT.test(x.nm)&&x.nm.indexOf('__MACOSX')<0&&x.cs>0});total+=mus.length;if(!mus.length&&!erroZip)erroZip='não achei arquivos de música dentro dele';
+    return mus.reduce(function(pr,x){return pr.then(function(){return mZipItem(arq,x).then(guarda,function(){feito++;falha++})})},Promise.resolve())},function(e){erroZip=e&&e.message||'arquivo com defeito'})})}
+  else if(M_EXT.test(arq.name)||/^audio\//.test(arq.type)){total++;fila=fila.then(function(){return guarda(arq)})}
+  else ignor++});
+ fila.then(fim,function(){fim()})};
 $('mBusca').oninput=mDesenha;
 function mToca(i){var f=mFaixas[i];if(!f)return;mTx('readonly').then(function(st){var r=st.get(f.id);r.onsuccess=function(){var v=r.result;if(!v||!v.blob){toast('Não achei esta música no aparelho');return}
   if(mAtual>=0&&mAtual!==i)mHist.push(mAtual);mAtual=i;if(mUrl)URL.revokeObjectURL(mUrl);mUrl=URL.createObjectURL(v.blob);audM.src=mUrl;try{aud.pause()}catch(e){}
