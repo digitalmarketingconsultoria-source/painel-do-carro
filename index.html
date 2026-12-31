@@ -313,13 +313,13 @@ body.mTocando.mapaHome #dBig{display:none}
       <h3 style="margin-top:4px">Minhas músicas</h3>
       <div class="card" id="mPlayer">
         <div id="mNome" style="font-size:20px;font-weight:700;color:var(--tx)">Nenhuma música tocando</div>
-        <div class="muted" id="mInfo" style="font-size:14px">Adicione suas músicas abaixo (arquivos MP3 ou uma pasta compactada .zip). Elas ficam guardadas neste aparelho e tocam sem internet.</div>
+        <div class="muted" id="mInfo" style="font-size:14px">Adicione suas músicas abaixo: arquivos MP3, a pasta inteira ou a pasta compactada (.zip). Elas ficam guardadas neste aparelho e tocam sem internet.</div>
         <div class="row" style="margin-top:10px;flex-wrap:nowrap"><span id="mT0" class="muted">0:00</span><input type="range" id="mSeek" min="0" max="1000" value="0" style="flex:1"><span id="mT1" class="muted">0:00</span></div>
         <div class="row" style="justify-content:center;gap:14px;margin-top:8px">
           <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
         </div>
       </div>
-      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><label class="btn2" for="mPasta" style="cursor:pointer">📁 Escolher pasta</label><input type="file" id="mPasta" webkitdirectory directory multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
       <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
       <div class="list" id="mLista"></div>
       <h3>Rádios</h3>
@@ -497,12 +497,14 @@ function mSalva1(f){var na=mNomeArt(f.name),id='m'+Date.now()+'_'+(mSeq++);
  return mTx('readwrite').then(function(st){return new Promise(function(ok,no){st.put({id:id,nome:na.nome,artista:na.artista,tam:f.size,ordem:Date.now()*1000+mSeq,blob:f});
   st.transaction.oncomplete=function(){ok()};st.transaction.onerror=st.transaction.onabort=function(){no(st.transaction.error||new Error('espaço'))}})})}
 var mOcupado=false;
-$('mArq').onchange=function(){var sel=[].slice.call(this.files||[]);this.value='';if(!sel.length)return;
+$('mPasta').onchange=function(){$('mArq').onchange.call(this)};
+$('mArq').onchange=function(){var sel=[].slice.call(this.files||[]);this.value='';if(!sel.length){toast('Nenhum arquivo foi escolhido');return}
+ $('mUso').textContent='Lendo '+sel.length+' arquivo(s)…';toast('Lendo '+sel.length+' arquivo(s)…');
  if(mOcupado){toast('Espere terminar de guardar as músicas anteriores');return}mOcupado=true;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  var ok=0,falha=0,ignor=0,erroZip='',total=0,feito=0;
  function prog(nome){$('mUso').textContent='Guardando '+feito+(total?' de '+total:'')+'… '+(nome||'')}
- function fim(){mOcupado=false;mCarrega();var msg=ok?ok+' música(s) guardada(s) neste aparelho':'Nenhuma música foi guardada';if(falha)msg+='. '+falha+' não entraram (espaço ou arquivo com defeito)';if(erroZip)msg+='. Não consegui abrir o .zip: '+erroZip;if(!ok&&!erroZip&&ignor)msg+='. Os arquivos escolhidos não são músicas (MP3) nem .zip';toast(msg,9000)}
+ function fim(){mOcupado=false;mCarrega();var msg=ok?ok+' música(s) guardada(s) neste aparelho':'Nenhuma música foi guardada';if(falha)msg+='. '+falha+' não entraram (espaço ou arquivo com defeito)';if(erroZip)msg+='. Não consegui abrir o .zip: '+erroZip;if(!ok&&!erroZip&&ignor)msg+='. Os arquivos escolhidos não são músicas (MP3) nem .zip';if(!ok&&!erroZip&&!ignor&&!falha)msg+='. Nada para guardar nos arquivos escolhidos';toast(msg,9000)}
  function guarda(f){feito++;prog(f.name);return mSalva1(f).then(function(){ok++},function(){falha++})}
  var fila=Promise.resolve();
  sel.forEach(function(arq){
