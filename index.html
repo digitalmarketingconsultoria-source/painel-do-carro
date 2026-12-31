@@ -325,8 +325,9 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 19</small></h2>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 20</small></h2>
       <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
+      <div class="opt"><div class="l">Mapa da tela inicial no modo escuro<small>O Radar &amp; Rota da tela inicial sempre abre escuro.</small></div><div class="sw" data-k="mapaEscuro"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
       <div class="opt"><div class="l">Lado do mapa na tela dividida</div><div class="seg" data-k="lado"><button data-v="esq">Esquerda</button><button data-v="dir">Direita</button></div></div>
       <div class="opt"><div class="l">Velocímetro no topo<small>Usa o GPS do celular.</small></div><div class="sw" data-k="vel"></div></div>
@@ -375,7 +376,7 @@ function appsPadrao(){return [
  {id:'gmaps',nome:'Google Maps',ic:'🗺️',cor:'#0f9d9a',url:'https://www.google.com/maps',embed:false,onde:'celular'},
  {id:'agenda',nome:'Agenda',ic:'📅',cor:'#e8590c',url:'https://calendar.google.com/',embed:false,onde:'celular'}
 ];}
-var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1',mapaHome:true};
+var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1',mapaHome:true,mapaEscuro:true};
 var GS=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -424,11 +425,14 @@ $('fHintX').onclick=function(){$('fHint').style.display='none'};
 $('goMap').onclick=abrirMapa;
 // Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
 function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
- if(on){if(!f.getAttribute('src'))f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL)}
+ if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL)}}
  else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
 function espelhaVel(){if(velUlt==null)return;var f=$('frHome');try{var d=f.contentDocument,n=d&&d.getElementById('velN');if(!n)return;if(n.textContent!==velUlt)n.textContent=velUlt;
  if(!n._pc){n._pc=1;new f.contentWindow.MutationObserver(function(){if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt}).observe(n,{childList:true,characterData:true,subtree:true})}}catch(e){}}
 setInterval(espelhaVel,1000);
+// mapa da tela inicial abre no modo escuro (usa o próprio botão de tema do Radar & Rota, sem mexer no código dele)
+function mapaEscuro(){if(CFG.mapaEscuro===false)return;try{var c=JSON.parse(localStorage.getItem('mrCfg')||'null');if(c&&c.tema!=='escuro'){c.tema='escuro';localStorage.setItem('mrCfg',JSON.stringify(c))}}catch(e){}}
+$('frHome').addEventListener('load',function(){if(CFG.mapaEscuro===false)return;var f=this,n=0,t=setInterval(function(){n++;try{var b=f.contentDocument&&f.contentDocument.getElementById('bTema');if(b){clearInterval(t);if(b.textContent.trim()==='☾')b.click()}}catch(e){clearInterval(t)}if(n>20)clearInterval(t)},300)});
 $('mapVolta').onclick=function(){document.body.classList.remove('mapaCheio')};
 
 // Tiles
