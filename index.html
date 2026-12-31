@@ -222,6 +222,12 @@ body.mapaHome #v-inicio .wx .d{font-size:clamp(12px,min(3vh,1.5vw),18px);gap:2px
 body.mapaCheio #mapVolta{display:inline-flex}
 body.mapaCheio #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'map'}
 body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
+/* v21: velocímetro do painel sempre por cima do mapa da tela inicial */
+#velMapa{position:absolute;left:10px;bottom:10px;z-index:5;pointer-events:none;width:clamp(92px,min(32vh,24vw),170px);height:clamp(92px,min(32vh,24vw),170px);border-radius:50%;background:rgba(10,16,30,.92);border:5px solid var(--p3);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 18px #000a}
+#velMapa.on{border-color:var(--green)}
+#velMapa b{font-size:clamp(40px,min(14vh,10.5vw),78px);line-height:1;font-weight:800;color:#fff}
+#velMapa small{font-size:clamp(12px,min(3.4vh,2.6vw),18px);color:var(--mu)}
+@media (orientation:portrait){#velMapa{width:clamp(96px,30vw,150px);height:clamp(96px,30vw,150px)}#velMapa b{font-size:clamp(42px,13vw,70px)}}
 </style>
 </head>
 <body>
@@ -255,7 +261,7 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
 
     <section id="v-inicio" class="view on">
       <div id="home">
-        <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe></div>
+        <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe><div id="velMapa"><b id="velM">--</b><small>km/h</small></div></div>
         <div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div></div>
         <div id="homeOld">
         <div id="goMap" class="card"><div class="ic" style="background:#1f6feb">🧭</div><div style="flex:1"><div class="muted">Navegação principal</div><b>Radar &amp; Rota</b><div class="muted">Para onde vamos? Rotas com alerta de radares.</div></div><span class="btn">Abrir ▶</span></div>
@@ -325,7 +331,7 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 20</small></h2>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 21</small></h2>
       <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
       <div class="opt"><div class="l">Mapa da tela inicial no modo escuro<small>O Radar &amp; Rota da tela inicial sempre abre escuro.</small></div><div class="sw" data-k="mapaEscuro"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
@@ -427,8 +433,7 @@ $('goMap').onclick=abrirMapa;
 function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
  if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL)}}
  else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
-function espelhaVel(){if(velUlt==null)return;var f=$('frHome');try{var d=f.contentDocument,n=d&&d.getElementById('velN');if(!n)return;if(n.textContent!==velUlt)n.textContent=velUlt;
- if(!n._pc){n._pc=1;new f.contentWindow.MutationObserver(function(){if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt}).observe(n,{childList:true,characterData:true,subtree:true})}}catch(e){}}
+function espelhaVel(){var f=$('frHome');try{var d=f.contentDocument;if(!d||!d.head||d.getElementById('pcSemHud'))return;var st=d.createElement('style');st.id='pcSemHud';st.textContent='#hud{display:none!important}';d.head.appendChild(st)}catch(e){}}
 setInterval(espelhaVel,1000);
 // mapa da tela inicial abre no modo escuro (usa o próprio botão de tema do Radar & Rota, sem mexer no código dele)
 function mapaEscuro(){if(CFG.mapaEscuro===false)return;try{var c=JSON.parse(localStorage.getItem('mrCfg')||'null');if(c&&c.tema!=='escuro'){c.tema='escuro';localStorage.setItem('mrCfg',JSON.stringify(c))}}catch(e){}}
@@ -517,7 +522,7 @@ setInterval(relogio,10000);
 // GPS e velocidade
 var gpsOn=false,ultimaPos=null,ultG=null;
 function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
-var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t;espelhaVel()}
+var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t;$('velM').textContent=t;espelhaVel()}
 var gpsW=null,gpsT=0,gBuf=[],gUnico=0,gIntv=[],gAcc=0,gFonte='',velNum=null,diagAte=0,ultRein=0;
 // velocidade pelas posições: só o último trecho de 1 a 3 s (sem janela longa, para não atrasar)
 function velPorPosicoes(){if(gBuf.length<2)return null;var z=gBuf[gBuf.length-1];if(z.acc>60)return null;var a=null;
@@ -537,15 +542,15 @@ function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.t
  else if(ag-gUnico>3000){v=0;gFonte='parado'}
  else if(vp!=null){v=vp;gFonte='calculada pelas posições'}
  else v=velNum;
- velNum=v;ptEnvia(v);if(!ptAtivo()){mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps()}
+ velNum=v;ptEnvia(v);if(!ptAtivo()){mostraVel(v==null?null:(v<2?0:v));$('velHome').classList.add('on');$('velMapa').classList.add('on');if(Date.now()>diagAte)$('velSt').textContent='';diagGps()}
  if(!ultimaPos){ultimaPos=c;clima(c.latitude,c.longitude)}ultimaPos=c}
 function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;
  gpsW=navigator.geolocation.watchPosition(novaPos,
-  function(e){if(e&&e.code===1){mostraVel(null);$('velHome').classList.remove('on');$('velSt').textContent='GPS sem permissão. Toque para ligar';try{navigator.geolocation.clearWatch(gpsW)}catch(x){}gpsOn=false}else if(!gpsT||Date.now()-gpsT>10000){$('velSt').textContent='Procurando o sinal do GPS…'}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+  function(e){if(e&&e.code===1){mostraVel(null);$('velHome').classList.remove('on');$('velMapa').classList.remove('on');$('velSt').textContent='GPS sem permissão. Toque para ligar';try{navigator.geolocation.clearWatch(gpsW)}catch(x){}gpsOn=false}else if(!gpsT||Date.now()-gpsT>10000){$('velSt').textContent='Procurando o sinal do GPS…'}},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
 function reiniciaGps(){ultRein=Date.now();try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}gpsOn=false;gpsW=null;ligaGps()}
 // sem sinal: segura o último valor por 10 s (sem cair para zero), depois mostra --; só reinicia o GPS se ficar 20 s sem nada
 setInterval(function(){if(document.visibilityState!=='visible'||!gpsOn||!gpsT)return;var ag=Date.now(),p=ag-gpsT;
- if(p>10000&&!ptAtivo()){mostraVel(null);$('velHome').classList.remove('on');if(ag>diagAte)$('velSt').textContent='Procurando o sinal do GPS…'}
+ if(p>10000&&!ptAtivo()){mostraVel(null);$('velHome').classList.remove('on');$('velMapa').classList.remove('on');if(ag>diagAte)$('velSt').textContent='Procurando o sinal do GPS…'}
  if(p>20000&&ag-ultRein>30000)reiniciaGps();diagGps()},1000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&(!gpsT||Date.now()-gpsT>5000))reiniciaGps()});
 // Ponte celular -> central: o celular manda a velocidade do GPS dele, a central mostra no lugar do GPS próprio
@@ -587,7 +592,7 @@ function ptEnvia(v){if(PT.papel!=='envia'||!ptKey||v==null)return;var ag=Date.no
 function ptRecebe(pl){if(PT.papel!=='recebe'||!ptKey||pl.length<29)return;
  crypto.subtle.decrypt({name:'AES-GCM',iv:pl.slice(0,12)},ptKey,pl.slice(12)).then(function(b){var j=JSON.parse(new TextDecoder().decode(b));
   if(!j||typeof j.v!=='number'||ptVistos[j.t])return;ptVistos[j.t]=1;if(j.t<ptUlt)return;ptUlt=j.t;ptUltLocal=Date.now();ptVel=j.v;
-  mostraVel(j.v<2?0:j.v);$('velHome').classList.add('on');gFonte='celular';diagGps();ptEstado()}).catch(function(){})}
+  mostraVel(j.v<2?0:j.v);$('velHome').classList.add('on');$('velMapa').classList.add('on');gFonte='celular';diagGps();ptEstado()}).catch(function(){})}
 var ptUltLocal=0;
 function ptAtivo(){return PT.papel==='recebe'&&ptUltLocal&&Date.now()-ptUltLocal<4000}
 function ptEstado(erro){var e=$('ptSt');if(!e)return;var on=ptConns.some(function(c){return c.ok});
