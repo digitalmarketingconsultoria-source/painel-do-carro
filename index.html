@@ -229,6 +229,22 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
 #velMapa small{font-size:clamp(12px,min(3.4vh,2.6vw),18px);color:var(--mu)}
 @media (orientation:portrait){#velMapa{width:clamp(72px,22vw,110px);height:clamp(72px,22vw,110px)}#velMapa b{font-size:clamp(30px,9vw,50px)}}
 body.rrVel #velMapa{display:none}
+
+/* v25: navegação embutida cabe na tela, sem rolar */
+body.mapaHome #v-inicio.view{overflow:hidden}
+body.mapaHome #v-inicio #home>*{min-height:0}
+@media (orientation:portrait){body.mapaHome.mTocando #hBig{font-size:clamp(28px,min(7vh,11vw),56px)}body.mapaHome #v-inicio #clkCard,body.mapaHome #v-inicio #wxCard{padding:6px}}
+/* v25: Minhas músicas */
+.mb{width:58px;height:58px;border-radius:50%;background:var(--p2);border:1px solid var(--p3);font-size:24px;color:var(--tx);display:inline-flex;align-items:center;justify-content:center}
+.mb.mbig{width:78px;height:78px;background:var(--gold);color:var(--gtx);font-size:30px;font-weight:800;border-color:var(--gold)}
+.mb.on{border-color:var(--gold);background:#3a2f0a}
+#mMini{display:none;width:100%;margin-top:8px;text-align:center}
+body.mTocando #mMini{display:block}
+body.mTocando.mapaHome #dBig{display:none}
+#mMiniN{color:var(--tx);font-size:clamp(13px,min(3.2vh,1.6vw),18px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.mMiniB{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.mMiniB button{width:clamp(40px,min(10vh,4.6vw),54px);height:clamp(40px,min(10vh,4.6vw),54px);border-radius:50%;background:var(--p2);border:1px solid var(--p3);color:var(--tx);font-size:clamp(16px,min(4.4vh,2vw),22px)}
+.mMiniB button#mMiniP{background:var(--gold);color:var(--gtx);border-color:var(--gold);font-weight:800}
 </style>
 </head>
 <body>
@@ -263,7 +279,7 @@ body.rrVel #velMapa{display:none}
     <section id="v-inicio" class="view on">
       <div id="home">
         <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe><div id="velMapa"><b id="velM">--</b><small>km/h</small></div></div>
-        <div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div><div id="dgClk" class="muted" style="font-size:13px;margin-top:6px;color:var(--tx)"></div></div>
+        <div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div><div id="mMini"><div id="mMiniN"></div><div class="mMiniB"><button id="mMiniAnt" aria-label="Anterior">⏮</button><button id="mMiniP" aria-label="Tocar">▶</button><button id="mMiniProx" aria-label="Próxima">⏭</button></div></div><div id="dgClk" class="muted" style="font-size:13px;margin-top:6px;color:var(--tx)"></div></div>
         <div id="homeOld">
         <div id="goMap" class="card"><div class="ic" style="background:#1f6feb">🧭</div><div style="flex:1"><div class="muted">Navegação principal</div><b>Radar &amp; Rota</b><div class="muted">Para onde vamos? Rotas com alerta de radares.</div></div><span class="btn">Abrir ▶</span></div>
         </div>
@@ -294,6 +310,19 @@ body.rrVel #velMapa{display:none}
 
     <section id="v-midia" class="view">
       <h2>Mídia</h2>
+      <h3 style="margin-top:4px">Minhas músicas</h3>
+      <div class="card" id="mPlayer">
+        <div id="mNome" style="font-size:20px;font-weight:700;color:var(--tx)">Nenhuma música tocando</div>
+        <div class="muted" id="mInfo" style="font-size:14px">Adicione suas músicas abaixo. Elas ficam guardadas neste aparelho e tocam sem internet.</div>
+        <div class="row" style="margin-top:10px;flex-wrap:nowrap"><span id="mT0" class="muted">0:00</span><input type="range" id="mSeek" min="0" max="1000" value="0" style="flex:1"><span id="mT1" class="muted">0:00</span></div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:8px">
+          <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
+        </div>
+      </div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
+      <div class="list" id="mLista"></div>
+      <h3>Rádios</h3>
       <div class="card" id="player">
         <button id="pBtn">▶</button>
         <div style="flex:1;min-width:0">
@@ -332,7 +361,7 @@ body.rrVel #velMapa{display:none}
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 24</small></h2>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 25</small></h2>
       <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
       <div class="opt"><div class="l">Mapa da tela inicial em satélite<small>O Radar &amp; Rota da tela inicial sempre abre no modo satélite.</small></div><div class="sw" data-k="mapaSat"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
@@ -430,13 +459,63 @@ $('fPhone').onclick=function(){noCelular(painelApp||appPor('mapa')||appsPadrao()
 $('fHintGo').onclick=function(){if(painelApp)noCelular(painelApp)};
 $('fHintX').onclick=function(){$('fHint').style.display='none'};
 $('goMap').onclick=abrirMapa;
+// Minhas músicas: MP3 guardados no próprio aparelho (IndexedDB), tocam sem internet
+var audM=new Audio();audM.preload='auto';var MDB=null,mFaixas=[],mAtual=-1,mAleOn=false,mRepM=0,mUrl=null,mHist=[];
+function mDB(){return new Promise(function(ok,no){if(MDB)return ok(MDB);var r=indexedDB.open('pcMusicas',1);r.onupgradeneeded=function(){r.result.createObjectStore('faixas',{keyPath:'id'})};r.onsuccess=function(){MDB=r.result;ok(MDB)};r.onerror=function(){no(r.error)}})}
+function mTx(modo){return mDB().then(function(db){return db.transaction('faixas',modo).objectStore('faixas')})}
+function mCarrega(){return mTx('readonly').then(function(st){return new Promise(function(ok){var out=[],c=st.openCursor();c.onsuccess=function(){var k=c.result;if(k){var v=k.value;out.push({id:v.id,nome:v.nome,artista:v.artista||'',tam:v.tam||0,ordem:v.ordem||0});k.continue()}else ok(out)};c.onerror=function(){ok(out)}})}).then(function(l){var idAt=mFaixas[mAtual]&&mFaixas[mAtual].id;mFaixas=l.sort(function(a,b){return a.ordem-b.ordem});mAtual=idAt?mFaixas.findIndex(function(x){return x.id===idAt}):-1;mDesenha();mEstado();mUsoMostra()}).catch(function(){$('mUso').textContent='Este navegador não deixou guardar músicas.'})}
+function mHora(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+function mDesenha(){var l=$('mLista'),q=($('mBusca').value||'').toLowerCase();
+ if(!mFaixas.length){l.innerHTML='<div class="muted">Nenhuma música ainda. Toque em "＋ Adicionar músicas" e escolha os arquivos MP3 do aparelho (ou do pendrive).</div>';return}
+ l.innerHTML=mFaixas.map(function(f,i){if(q&&(f.nome+' '+f.artista).toLowerCase().indexOf(q)<0)return '';var on=i===mAtual;
+  return '<div class="it'+(on?' on':'')+'"><div class="n">'+esc(f.nome)+'<small>'+esc(f.artista||'')+'</small></div><button class="go" data-i="'+i+'">'+(on&&!audM.paused?'❚❚':'▶')+'</button><button class="x" data-x="'+i+'" aria-label="Tirar">✕</button></div>'}).join('');
+ l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-i');if(i===mAtual){mPlayPausa()}else mToca(i)}});
+ l.querySelectorAll('.x').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-x'),f=mFaixas[i];if(!f||!confirm('Tirar "'+f.nome+'" do painel?'))return;if(i===mAtual){audM.pause();mAtual=-1}
+  mTx('readwrite').then(function(st){st.delete(f.id);st.transaction.oncomplete=function(){mCarrega()}})}})}
+function mUsoMostra(){var t=mFaixas.reduce(function(a,f){return a+f.tam},0);var txt=mFaixas.length?mFaixas.length+' música(s) guardada(s) neste aparelho, '+Math.round(t/1048576)+' MB':'';
+ if(navigator.storage&&navigator.storage.estimate&&mFaixas.length)navigator.storage.estimate().then(function(e){var livre=Math.max(0,(e.quota||0)-(e.usage||0));$('mUso').textContent=txt+'. Espaço livre para o painel: '+Math.round(livre/1073741824*10)/10+' GB.'});else $('mUso').textContent=txt}
+$('mArq').onchange=function(){var fs=[].slice.call(this.files||[]);this.value='';if(!fs.length)return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ toast('Guardando '+fs.length+' música(s)…');var base=Date.now();
+ mTx('readwrite').then(function(st){fs.forEach(function(f,i){var nm=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim(),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}
+  st.put({id:'m'+base+'_'+i,nome:nm,artista:art,tam:f.size,ordem:base+i,blob:f})});
+  st.transaction.oncomplete=function(){toast(fs.length+' música(s) guardada(s) neste aparelho');mCarrega()};
+  st.transaction.onerror=st.transaction.onabort=function(){toast('Não consegui guardar: o aparelho pode estar sem espaço');mCarrega()}}).catch(function(){toast('Este navegador não deixou guardar músicas')})};
+$('mBusca').oninput=mDesenha;
+function mToca(i){var f=mFaixas[i];if(!f)return;mTx('readonly').then(function(st){var r=st.get(f.id);r.onsuccess=function(){var v=r.result;if(!v||!v.blob){toast('Não achei esta música no aparelho');return}
+  if(mAtual>=0&&mAtual!==i)mHist.push(mAtual);mAtual=i;if(mUrl)URL.revokeObjectURL(mUrl);mUrl=URL.createObjectURL(v.blob);audM.src=mUrl;try{aud.pause()}catch(e){}
+  audM.play().catch(function(){toast('Não consegui tocar este arquivo')});mSessao();mDesenha();mEstado()}})}
+function mPlayPausa(){if(mAtual<0){if(mFaixas.length)mToca(mAleOn?Math.floor(Math.random()*mFaixas.length):0);else{mostra('midia');toast('Adicione suas músicas primeiro')}return}if(audM.paused){try{aud.pause()}catch(e){}audM.play().catch(function(){})}else audM.pause()}
+function mProxima(auto){var n=mFaixas.length;if(!n)return;if(mAleOn){if(n===1)return mToca(0);var j;do{j=Math.floor(Math.random()*n)}while(j===mAtual);return mToca(j)}
+ if(mAtual+1>=n){if(auto&&mRepM===0){audM.pause();audM.currentTime=0;mEstado();return}return mToca(0)}mToca(mAtual+1)}
+function mAnterior(){if(audM.currentTime>3){audM.currentTime=0;return}if(mAleOn&&mHist.length){var j=mHist.pop();mAtual=-1;return mToca(j)}mToca(mAtual>0?mAtual-1:mFaixas.length-1)}
+audM.addEventListener('ended',function(){if(mRepM===2){audM.currentTime=0;audM.play().catch(function(){});return}mProxima(true)});
+audM.addEventListener('play',mEstado);audM.addEventListener('pause',mEstado);
+audM.addEventListener('timeupdate',function(){var d=audM.duration||0;$('mT0').textContent=mHora(audM.currentTime);$('mT1').textContent=mHora(d);if(!mArrastando)$('mSeek').value=d?Math.round(audM.currentTime/d*1000):0});
+var mArrastando=false;$('mSeek').addEventListener('input',function(){mArrastando=true});$('mSeek').addEventListener('change',function(){var d=audM.duration||0;if(d)audM.currentTime=$('mSeek').value/1000*d;mArrastando=false});
+aud.addEventListener('play',function(){if(!audM.paused)audM.pause()});
+function mEstado(){var f=mFaixas[mAtual],toc=f&&!audM.paused;$('mPlay').textContent=toc?'❚❚':'▶';$('mMiniP').textContent=toc?'❚❚':'▶';
+ $('mNome').textContent=f?f.nome:'Nenhuma música tocando';$('mInfo').textContent=f?(f.artista||'')+(toc?'':' (pausada)'):'Adicione suas músicas abaixo. Elas ficam guardadas neste aparelho e tocam sem internet.';
+ $('mMiniN').textContent=f?f.nome:'';document.body.classList.toggle('mTocando',!!f);
+ $('mAle').classList.toggle('on',mAleOn);$('mRep').classList.toggle('on',mRepM>0);$('mRep').textContent=mRepM===2?'🔂':'🔁';
+ document.querySelectorAll('#mLista .go').forEach(function(b){var i=+b.getAttribute('data-i');b.textContent=(i===mAtual&&toc)?'❚❚':'▶'});
+ if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=f?(toc?'playing':'paused'):'none'}catch(e){}}
+function mSessao(){if(!('mediaSession' in navigator))return;var f=mFaixas[mAtual];if(!f)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:f.nome,artist:f.artista||'',album:'Painel do carro'})}catch(e){}
+ var ms=navigator.mediaSession,h=function(a,fn){try{ms.setActionHandler(a,fn)}catch(e){}};
+ h('play',function(){audM.play().catch(function(){})});h('pause',function(){audM.pause()});h('nexttrack',function(){mProxima(false)});h('previoustrack',mAnterior);
+ h('seekto',function(d){if(d&&d.seekTime!=null)audM.currentTime=d.seekTime})}
+$('mPlay').onclick=mPlayPausa;$('mProx').onclick=function(){mProxima(false)};$('mAnt').onclick=mAnterior;
+$('mAle').onclick=function(){mAleOn=!mAleOn;mHist=[];mEstado();toast(mAleOn?'Aleatório ligado':'Aleatório desligado')};
+$('mRep').onclick=function(){mRepM=(mRepM+1)%3;mEstado();toast(['Sem repetir','Repetir todas','Repetir esta música'][mRepM])};
+['mMiniAnt','mMiniP','mMiniProx'].forEach(function(id){$(id).addEventListener('click',function(e){e.stopPropagation();if(id==='mMiniP')mPlayPausa();else if(id==='mMiniProx')mProxima(false);else mAnterior()})});
+mCarrega();
+
 // Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
 function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
  if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL);geoGancho(f)}}
  else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
 // Radar & Rota embutido igual ao sozinho: usa o velocímetro dele (com a velocidade do painel), menor, mais alto e arrastável; aviso de manobra menor
 function espelhaVel(){var f=$('frHome'),ok=false;try{var d=f.contentDocument,v=d&&d.getElementById('vel'),n=d&&d.getElementById('velN');
- if(d&&d.head&&!d.getElementById('pcEmbed')){var st=d.createElement('style');st.id='pcEmbed';st.textContent='#nav{transform:scale(.72);transform-origin:top center}#vel{touch-action:none;pointer-events:auto;cursor:grab}';d.head.appendChild(st)}
+ if(d&&d.head&&!d.getElementById('pcEmbed')){var st=d.createElement('style');st.id='pcEmbed';st.textContent='#nav{transform:scale(.72);transform-origin:top center}#vel{touch-action:none;pointer-events:auto;cursor:grab}#navB{padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-radius:12px 12px 0 0;flex-wrap:nowrap}#navB .t{min-width:0}#navB .t b{font-size:clamp(15px,4.4vmin,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navB .t small{font-size:clamp(11px,3.2vmin,14px);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nbH{font-size:clamp(14px,4vmin,18px);white-space:nowrap}#nbH small{display:none}#navB button{min-width:0;padding:6px 12px;font-size:14px;min-height:0}#drawer{overflow-y:auto;overscroll-behavior:contain}#dc{flex:none;overflow:visible;min-height:auto}#dh{padding:6px 10px}#tabs{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px;padding:6px}#tabs button{min-height:46px;font-size:11px;gap:2px;padding:4px 2px}#tabs button i{font-size:18px}#dir{max-height:calc(100% - 130px);flex-wrap:wrap-reverse;align-content:flex-start;gap:6px}#dir button{width:40px;height:40px;font-size:16px}';d.head.appendChild(st)}
  if(v&&n&&v.offsetParent!==null&&v.getBoundingClientRect().width>0){ok=true;if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt;
   if(!n._pc){n._pc=1;new f.contentWindow.MutationObserver(function(){if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt}).observe(n,{childList:true,characterData:true,subtree:true})}
   rrVelArrasta(d,v);if(v._ap)v._ap()}}catch(e){}
