@@ -361,7 +361,7 @@ function abrir(a,forca){var onde=forca||(a.interno?'carro':(!a.embed?'celular':a
  if(onde==='carro'&&a.embed){noPainel(a)}else{noCelular(a)}}
 function noCelular(a){var u=a.url;if(!u){toast('Este app não tem link');return}
  var andr=/Android/i.test(navigator.userAgent);
- if(a.id==='whats'||/^https?:\/\/(wa\.me|api\.whatsapp\.com)\/?$/i.test(u)){u=andr?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fweb.whatsapp.com%2F;end':'https://web.whatsapp.com/'}
+ if(a.id==='whats'||/^https?:\/\/(wa\.me|api\.whatsapp\.com)\/?$/i.test(u)){u=andr?'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fweb.whatsapp.com%2F;end':'https://web.whatsapp.com/'}
  if(/^(intent|whatsapp|spotify|tel|sms|geo):/i.test(u)){location.href=u;toast('Abrindo '+a.nome+' no celular');return}
  var semSinal=!navigator.onLine&&/^https?:/i.test(u)&&!/github\.io\//.test(u);
  var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast(semSinal?a.nome+' precisa de internet. Sem sinal, abra o app instalado no celular':'Abrindo '+a.nome+' no celular')}
@@ -465,7 +465,7 @@ function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.s
 var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t}
 var gpsW=null,gpsT=0;
 function ligaGps(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;gpsT=Date.now();
- gpsW=navigator.geolocation.watchPosition(function(p){var c=p.coords,now=p.timestamp||Date.now(),v=(c.speed!=null&&!isNaN(c.speed)&&c.speed>=0)?c.speed*3.6:null;if(ultG){var dd=distM(ultG.lat,ultG.lon,c.latitude,c.longitude),dt=(now-ultG.t)/1000;if(v==null&&dt>0.5)v=dd/dt*3.6}ultG={lat:c.latitude,lon:c.longitude,t:now};gpsT=Date.now();mostraVel(v==null||v<1?0:v);$('velHome').classList.add('on');$('velSt').textContent='Velocidade pelo GPS';
+ gpsW=navigator.geolocation.watchPosition(function(p){var c=p.coords,now=p.timestamp||Date.now(),v=(c.speed!=null&&!isNaN(c.speed)&&c.speed>=0)?c.speed*3.6:null;if(ultG){var dd=distM(ultG.lat,ultG.lon,c.latitude,c.longitude),dt=(now-ultG.t)/1000;if(v==null&&dt>0.5)v=dd/dt*3.6}ultG={lat:c.latitude,lon:c.longitude,t:now};gpsT=Date.now();mostraVel(v==null||v<1?0:v);$('velHome').classList.add('on');$('velSt').textContent='';
   if(!ultimaPos){ultimaPos=p.coords;clima(p.coords.latitude,p.coords.longitude)}ultimaPos=p.coords},
   function(e){if(e&&e.code===1){mostraVel(null);$('velHome').classList.remove('on');$('velSt').textContent='GPS sem permissão. Toque para ligar';try{navigator.geolocation.clearWatch(gpsW)}catch(x){}gpsOn=false}else{$('velSt').textContent='Procurando o sinal do GPS…'}},{enableHighAccuracy:true,maximumAge:0,timeout:8000})}
 function reiniciaGps(){try{if(gpsW!=null)navigator.geolocation.clearWatch(gpsW)}catch(e){}gpsOn=false;gpsW=null;ligaGps()}
