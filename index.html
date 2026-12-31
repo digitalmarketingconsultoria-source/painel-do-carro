@@ -481,17 +481,18 @@ var gpsW=null,gpsT=0,gBuf=[],gUnico=0,gIntv=[],gAcc=0,gFonte='',velNum=null,diag
 // velocidade pelas posições: só o último trecho de 1 a 3 s (sem janela longa, para não atrasar)
 function velPorPosicoes(){if(gBuf.length<2)return null;var z=gBuf[gBuf.length-1];if(z.acc>60)return null;var a=null;
  for(var k=gBuf.length-2;k>=0;k--){var x=gBuf[k];if(z.t-x.t>3000)break;if(x.acc<=60&&z.t-x.t>=900){a=x;break}}
+ if(!a){var y=gBuf[gBuf.length-2];if(y.acc<=60&&z.t-y.t>=900&&z.t-y.t<=15000)a=y}
  if(!a)return null;var dt=(z.t-a.t)/1000,d=distM(a.lat,a.lon,z.lat,z.lon);if(d<2)return 0;return d/dt*3.6}
 var gLat=[];
 function diagGps(){if(Date.now()>diagAte)return;var m=gIntv.length?gIntv.reduce(function(a,b){return a+b},0)/gIntv.length:0,l=gLat.length?gLat.reduce(function(a,b){return a+b},0)/gLat.length:null;
- $('velSt').textContent='v16 · sinal a cada '+m.toFixed(1).replace('.',',')+' s'+(l!=null&&Math.abs(l)<30?' · chega com '+l.toFixed(1).replace('.',',')+' s de atraso':'')+' · precisão '+Math.round(gAcc)+' m · '+(gFonte||'aguardando')}
+ $('velSt').textContent='v17 · sinal a cada '+m.toFixed(1).replace('.',',')+' s'+(l!=null&&Math.abs(l)<30?' · chega com '+l.toFixed(1).replace('.',',')+' s de atraso':'')+' · precisão '+Math.round(gAcc)+' m · '+(gFonte||'aguardando')}
 function novaPos(p){var c=p.coords,ag=Date.now(),ts=(p.timestamp>0&&isFinite(p.timestamp))?p.timestamp:ag;
  if(gpsT){gIntv.push((ag-gpsT)/1000);if(gIntv.length>10)gIntv.shift()}if(p.timestamp>0){gLat.push((ag-p.timestamp)/1000);if(gLat.length>10)gLat.shift()}gpsT=ag;gAcc=c.accuracy||0;
  var u=gBuf[gBuf.length-1];
  if(!u||u.lat!==c.latitude||u.lon!==c.longitude){if(u&&ts<=u.t)ts=u.t+(ag-gUnico||1000);gBuf.push({lat:c.latitude,lon:c.longitude,t:ts,acc:c.accuracy||0});gUnico=ag}
- while(gBuf.length>2&&gBuf[gBuf.length-1].t-gBuf[0].t>8000)gBuf.shift();
+ while(gBuf.length>2&&gBuf[gBuf.length-1].t-gBuf[0].t>16000)gBuf.shift();
  var sp=(c.speed!=null&&isFinite(c.speed)&&c.speed>=0)?c.speed*3.6:null,vp=velPorPosicoes(),v;
- if(sp!=null&&(sp>=2||vp==null||vp<12)){v=sp;gFonte='velocidade do GPS'}
+ if(sp!=null&&(sp>=2||vp==null||vp<5)){v=sp;gFonte='velocidade do GPS'}
  else if(ag-gUnico>3000){v=0;gFonte='parado'}
  else if(vp!=null){v=vp;gFonte='calculada pelas posições'}
  else v=velNum;
