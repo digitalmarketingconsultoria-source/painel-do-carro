@@ -313,13 +313,13 @@ body.mTocando.mapaHome #dBig{display:none}
       <h3 style="margin-top:4px">Minhas músicas</h3>
       <div class="card" id="mPlayer">
         <div id="mNome" style="font-size:20px;font-weight:700;color:var(--tx)">Nenhuma música tocando</div>
-        <div class="muted" id="mInfo" style="font-size:14px">Adicione suas músicas abaixo. Elas ficam guardadas neste aparelho e tocam sem internet.</div>
+        <div class="muted" id="mInfo" style="font-size:14px">Adicione suas músicas abaixo (arquivos MP3 ou uma pasta compactada .zip). Elas ficam guardadas neste aparelho e tocam sem internet.</div>
         <div class="row" style="margin-top:10px;flex-wrap:nowrap"><span id="mT0" class="muted">0:00</span><input type="range" id="mSeek" min="0" max="1000" value="0" style="flex:1"><span id="mT1" class="muted">0:00</span></div>
         <div class="row" style="justify-content:center;gap:14px;margin-top:8px">
           <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
         </div>
       </div>
-      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac,.zip,application/zip" multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
       <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
       <div class="list" id="mLista"></div>
       <h3>Rádios</h3>
@@ -466,7 +466,7 @@ function mTx(modo){return mDB().then(function(db){return db.transaction('faixas'
 function mCarrega(){return mTx('readonly').then(function(st){return new Promise(function(ok){var out=[],c=st.openCursor();c.onsuccess=function(){var k=c.result;if(k){var v=k.value;out.push({id:v.id,nome:v.nome,artista:v.artista||'',tam:v.tam||0,ordem:v.ordem||0});k.continue()}else ok(out)};c.onerror=function(){ok(out)}})}).then(function(l){var idAt=mFaixas[mAtual]&&mFaixas[mAtual].id;mFaixas=l.sort(function(a,b){return a.ordem-b.ordem});mAtual=idAt?mFaixas.findIndex(function(x){return x.id===idAt}):-1;mDesenha();mEstado();mUsoMostra()}).catch(function(){$('mUso').textContent='Este navegador não deixou guardar músicas.'})}
 function mHora(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
 function mDesenha(){var l=$('mLista'),q=($('mBusca').value||'').toLowerCase();
- if(!mFaixas.length){l.innerHTML='<div class="muted">Nenhuma música ainda. Toque em "＋ Adicionar músicas" e escolha os arquivos MP3 do aparelho (ou do pendrive).</div>';return}
+ if(!mFaixas.length){l.innerHTML='<div class="muted">Nenhuma música ainda. Toque em "＋ Adicionar músicas" e escolha os arquivos MP3 do aparelho, ou a pasta compactada (.zip) baixada do Google Drive.</div>';return}
  l.innerHTML=mFaixas.map(function(f,i){if(q&&(f.nome+' '+f.artista).toLowerCase().indexOf(q)<0)return '';var on=i===mAtual;
   return '<div class="it'+(on?' on':'')+'"><div class="n">'+esc(f.nome)+'<small>'+esc(f.artista||'')+'</small></div><button class="go" data-i="'+i+'">'+(on&&!audM.paused?'❚❚':'▶')+'</button><button class="x" data-x="'+i+'" aria-label="Tirar">✕</button></div>'}).join('');
  l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-i');if(i===mAtual){mPlayPausa()}else mToca(i)}});
@@ -474,12 +474,27 @@ function mDesenha(){var l=$('mLista'),q=($('mBusca').value||'').toLowerCase();
   mTx('readwrite').then(function(st){st.delete(f.id);st.transaction.oncomplete=function(){mCarrega()}})}})}
 function mUsoMostra(){var t=mFaixas.reduce(function(a,f){return a+f.tam},0);var txt=mFaixas.length?mFaixas.length+' música(s) guardada(s) neste aparelho, '+Math.round(t/1048576)+' MB':'';
  if(navigator.storage&&navigator.storage.estimate&&mFaixas.length)navigator.storage.estimate().then(function(e){var livre=Math.max(0,(e.quota||0)-(e.usage||0));$('mUso').textContent=txt+'. Espaço livre para o painel: '+Math.round(livre/1073741824*10)/10+' GB.'});else $('mUso').textContent=txt}
-$('mArq').onchange=function(){var fs=[].slice.call(this.files||[]);this.value='';if(!fs.length)return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+var M_EXT=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma|webm)$/i,M_TIPO={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',flac:'audio/flac',webm:'audio/webm',wma:'audio/x-ms-wma'};
+function mZip(file){return file.arrayBuffer().then(function(buf){var dv=new DataView(buf),u8=new Uint8Array(buf),n=buf.byteLength,e=-1;
+ for(var i=n-22;i>=Math.max(0,n-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error('zip');
+ var qt=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),out=[],p=cd,td=new TextDecoder('utf-8'),tl=new TextDecoder('latin1');
+ for(var k=0;k<qt;k++){if(dv.getUint32(p,true)!==0x02014b50)break;var fl=dv.getUint16(p+8,true),met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  var nm=(fl&2048?td:td).decode(u8.subarray(p+46,p+46+nl));if(nm.indexOf('\ufffd')>=0)nm=tl.decode(u8.subarray(p+46,p+46+nl));out.push({nm:nm,met:met,cs:cs,lo:lo});p+=46+nl+xl+cl}
+ return out.filter(function(x){return M_EXT.test(x.nm)&&x.nm.indexOf('__MACOSX')<0}).reduce(function(pr,x){return pr.then(function(lista){
+  var l=x.lo,d=l+30+dv.getUint16(l+26,true)+dv.getUint16(l+28,true),raw=new Blob([u8.subarray(d,d+x.cs)]),ext=x.nm.split('.').pop().toLowerCase(),nome=x.nm.split('/').pop();
+  var pb=x.met===0?Promise.resolve(raw):x.met===8?new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():Promise.resolve(null);
+  return pb.then(function(b){if(b)lista.push(new File([b],nome,{type:M_TIPO[ext]||'audio/mpeg'}));return lista})})},Promise.resolve([]))})}
+$('mArq').onchange=function(){var fs0=[].slice.call(this.files||[]);this.value='';if(!fs0.length)return;
+ var zips=fs0.filter(function(f){return /\.zip$/i.test(f.name)}),soltos=fs0.filter(function(f){return !/\.zip$/i.test(f.name)});
+ if(zips.length)toast('Abrindo a pasta compactada…',8000);
+ zips.reduce(function(pr,z){return pr.then(function(a){return mZip(z).then(function(l){return a.concat(l)}).catch(function(){toast('Não consegui abrir '+z.name);return a})})},Promise.resolve(soltos)).then(function(fs){
+ if(!fs.length){toast('Não achei músicas nesses arquivos');return}mGuarda(fs)})};
+function mGuarda(fs){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  toast('Guardando '+fs.length+' música(s)…');var base=Date.now();
  mTx('readwrite').then(function(st){fs.forEach(function(f,i){var nm=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim(),art='',p=nm.split(' - ');if(p.length>1){art=p.shift().trim();nm=p.join(' - ').trim()}
   st.put({id:'m'+base+'_'+i,nome:nm,artista:art,tam:f.size,ordem:base+i,blob:f})});
   st.transaction.oncomplete=function(){toast(fs.length+' música(s) guardada(s) neste aparelho');mCarrega()};
-  st.transaction.onerror=st.transaction.onabort=function(){toast('Não consegui guardar: o aparelho pode estar sem espaço');mCarrega()}}).catch(function(){toast('Este navegador não deixou guardar músicas')})};
+  st.transaction.onerror=st.transaction.onabort=function(){toast('Não consegui guardar: o aparelho pode estar sem espaço');mCarrega()}}).catch(function(){toast('Este navegador não deixou guardar músicas')})}
 $('mBusca').oninput=mDesenha;
 function mToca(i){var f=mFaixas[i];if(!f)return;mTx('readonly').then(function(st){var r=st.get(f.id);r.onsuccess=function(){var v=r.result;if(!v||!v.blob){toast('Não achei esta música no aparelho');return}
   if(mAtual>=0&&mAtual!==i)mHist.push(mAtual);mAtual=i;if(mUrl)URL.revokeObjectURL(mUrl);mUrl=URL.createObjectURL(v.blob);audM.src=mUrl;try{aud.pause()}catch(e){}
@@ -492,7 +507,7 @@ audM.addEventListener('ended',function(){if(mRepM===2){audM.currentTime=0;audM.p
 audM.addEventListener('play',mEstado);audM.addEventListener('pause',mEstado);
 audM.addEventListener('timeupdate',function(){var d=audM.duration||0;$('mT0').textContent=mHora(audM.currentTime);$('mT1').textContent=mHora(d);if(!mArrastando)$('mSeek').value=d?Math.round(audM.currentTime/d*1000):0});
 var mArrastando=false;$('mSeek').addEventListener('input',function(){mArrastando=true});$('mSeek').addEventListener('change',function(){var d=audM.duration||0;if(d)audM.currentTime=$('mSeek').value/1000*d;mArrastando=false});
-aud.addEventListener('play',function(){if(!audM.paused)audM.pause()});
+document.getElementById('aud').addEventListener('play',function(){if(!audM.paused)audM.pause()});
 function mEstado(){var f=mFaixas[mAtual],toc=f&&!audM.paused;$('mPlay').textContent=toc?'❚❚':'▶';$('mMiniP').textContent=toc?'❚❚':'▶';
  $('mNome').textContent=f?f.nome:'Nenhuma música tocando';$('mInfo').textContent=f?(f.artista||'')+(toc?'':' (pausada)'):'Adicione suas músicas abaixo. Elas ficam guardadas neste aparelho e tocam sem internet.';
  $('mMiniN').textContent=f?f.nome:'';document.body.classList.toggle('mTocando',!!f);
