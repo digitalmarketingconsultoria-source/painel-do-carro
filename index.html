@@ -451,7 +451,7 @@ function arrastavel(el,chave,pad,escala,cont){if(!el||el._pcDrag)return;el._pcDr
  el.addEventListener('pointerup',function(){if(ini&&ini.mov){try{localStorage.setItem(chave,JSON.stringify(off))}catch(x){}el._mov=Date.now()}ini=null});
  el.addEventListener('click',function(e){if(el._mov&&Date.now()-el._mov<400){e.stopPropagation();e.preventDefault()}},true);
  el._ap=aplica;((cont.ownerDocument&&cont.ownerDocument.defaultView)||window).addEventListener('resize',aplica)}
-function rrVelArrasta(d,v){arrastavel(v,'pcVelPosRR',{x:0,y:-40},.8,d.documentElement)}
+function rrVelArrasta(d,v){arrastavel(v,'pcVelPosRR',{x:0,y:-110},.8,d.documentElement)}
 arrastavel($('velMapa'),'pcVelPosMapa',{x:0,y:-60},1,$('mapCard'));
 setInterval(espelhaVel,1000);
 // mapa da tela inicial abre em satélite (liga a opção satélite do próprio Radar & Rota, sem mexer no código dele)
