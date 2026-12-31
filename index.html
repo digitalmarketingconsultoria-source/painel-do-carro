@@ -204,6 +204,24 @@ body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr
 .upb,.fsb{font-size:20px;padding:11px 18px;border-radius:14px}
 @media (orientation:landscape) and (max-height:560px){#top{gap:12px;padding:6px 14px}#menuBtn{font-size:30px;padding:7px 18px}#zBtns button{font-size:21px;padding:9px 16px}.upb,.fsb{font-size:21px;padding:9px 16px}}
 #ptPapel button{font-size:18px;padding:12px 18px}#ptSt{font-size:16px;color:var(--tx)}#ptMuda{font-size:17px}
+/* v19: Radar & Rota embutido na tela inicial (lado do motorista), relógio e clima à direita */
+#mapCard{grid-area:map;display:none;padding:0;overflow:hidden;position:relative}
+#mapCard iframe{width:100%;height:100%;border:0;display:block;background:#0b1220}
+body.mapaHome #mapCard{display:block}
+body.mapaHome #v-inicio #spdCard{display:none!important}
+body.mapaHome #v-inicio #home{height:100%;min-height:0;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:'map clk' 'map wx'}
+body.mapaHome.semClima #v-inicio #home{grid-template-areas:'map clk' 'map clk'}
+@media (orientation:portrait){body.mapaHome #v-inicio #home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,1fr);grid-template-areas:'map map' 'clk wx'}body.mapaHome.semClima #v-inicio #home{grid-template-areas:'map map' 'clk clk'}}
+body.mapaHome #hBig{font-size:clamp(40px,min(13vh,6.5vw),96px)}
+body.mapaHome #dBig{font-size:clamp(13px,min(3.2vh,1.6vw),20px);margin-top:6px}
+body.mapaHome #v-inicio #wxCard{padding:8px}
+body.mapaHome #v-inicio .wx b{font-size:clamp(28px,min(9vh,4.6vw),64px)}
+body.mapaHome #v-inicio #wxD{font-size:clamp(14px,min(3.6vh,1.8vw),22px)}
+body.mapaHome #v-inicio .wx .d{font-size:clamp(12px,min(3vh,1.5vw),18px);gap:2px;margin-top:4px}
+#mapVolta{display:none}
+body.mapaCheio #mapVolta{display:inline-flex}
+body.mapaCheio #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'map'}
+body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
 </style>
 </head>
 <body>
@@ -223,6 +241,7 @@ body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr
   <main>
     <header id="top">
       <button id="menuBtn" aria-label="Menu">☰</button>
+      <button id="mapVolta" class="upb">◀ Painel</button>
       <div id="hora">--:--</div>
       <div id="data"></div>
       <div class="sp"></div>
@@ -236,6 +255,7 @@ body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr
 
     <section id="v-inicio" class="view on">
       <div id="home">
+        <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe></div>
         <div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div></div>
         <div id="homeOld">
         <div id="goMap" class="card"><div class="ic" style="background:#1f6feb">🧭</div><div style="flex:1"><div class="muted">Navegação principal</div><b>Radar &amp; Rota</b><div class="muted">Para onde vamos? Rotas com alerta de radares.</div></div><span class="btn">Abrir ▶</span></div>
@@ -305,7 +325,8 @@ body.semClima #v-inicio #home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes</h2>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 19</small></h2>
+      <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
       <div class="opt"><div class="l">Lado do mapa na tela dividida</div><div class="seg" data-k="lado"><button data-v="esq">Esquerda</button><button data-v="dir">Direita</button></div></div>
       <div class="opt"><div class="l">Velocímetro no topo<small>Usa o GPS do celular.</small></div><div class="sw" data-k="vel"></div></div>
@@ -354,7 +375,7 @@ function appsPadrao(){return [
  {id:'gmaps',nome:'Google Maps',ic:'🗺️',cor:'#0f9d9a',url:'https://www.google.com/maps',embed:false,onde:'celular'},
  {id:'agenda',nome:'Agenda',ic:'📅',cor:'#e8590c',url:'https://calendar.google.com/',embed:false,onde:'celular'}
 ];}
-var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1'};
+var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1',mapaHome:true};
 var GS=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -371,7 +392,7 @@ function ondeTxt(a){if(a.interno)return ['carro','No carro'];if(!a.embed)return 
 // Navegação entre telas
 var viewAtual='inicio';
 function aliviaMapa(){if(viewAtual==='app')return;var f=$('frMap');if(!f||!f.getAttribute('src'))return;try{var w=f.contentWindow,nav=w.eval('typeof navegando!=="undefined"&&navegando');if(!nav){f.removeAttribute('src');try{w.location.replace('about:blank')}catch(e){}}}catch(e){}}
-function mostra(v){viewAtual=v;document.body.classList.toggle('vInicio',v==='inicio');document.body.classList.toggle('vApp',v==='app');document.body.classList.remove('menu');if(v!=='app')setTimeout(aliviaMapa,1500);var secs=document.querySelectorAll('.view');for(var i=0;i<secs.length;i++)secs[i].classList.remove('on');$('v-'+v).classList.add('on');
+function mostra(v){viewAtual=v;if(v!=='inicio')document.body.classList.remove('mapaCheio');document.body.classList.toggle('vInicio',v==='inicio');document.body.classList.toggle('vApp',v==='app');document.body.classList.remove('menu');if(v!=='app')setTimeout(aliviaMapa,1500);var secs=document.querySelectorAll('.view');for(var i=0;i<secs.length;i++)secs[i].classList.remove('on');$('v-'+v).classList.add('on');
  var bs=document.querySelectorAll('#rail button');for(var j=0;j<bs.length;j++){var dv=bs[j].getAttribute('data-v');bs[j].classList.toggle('on',dv===v||(v==='app'&&dv==='mapa'&&painelApp===null))}}
 document.querySelectorAll('#rail button').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(v==='mapa'){abrirMapa()}else mostra(v)}});
 // Abrir apps
@@ -386,7 +407,7 @@ function noCelular(a){var u=a.url;if(!u){toast('Este app não tem link');return}
  if(/^(intent|whatsapp|spotify|tel|sms|geo):/i.test(u)){location.href=u;toast('Abrindo '+a.nome+' no celular');return}
  var semSinal=!navigator.onLine&&/^https?:/i.test(u)&&!/github\.io\//.test(u);
  var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove();toast(semSinal?a.nome+' precisa de internet. Sem sinal, abra o app instalado no celular':'Abrindo '+a.nome+' no celular')}
-function abrirMapa(){var m=appPor('mapa')||appsPadrao()[0];painelApp=null;garanteMapa(m.url);montaPaineis();$('fTit').textContent='Radar & Rota';mostra('app')}
+function abrirMapa(){if(CFG.mapaHome!==false){painelApp=null;mostra('inicio');document.body.classList.add('mapaCheio');homeMapa();return}var m=appPor('mapa')||appsPadrao()[0];painelApp=null;garanteMapa(m.url);montaPaineis();$('fTit').textContent='Radar & Rota';mostra('app')}
 function garanteMapa(u){var f=$('frMap');if(!f.getAttribute('src'))f.setAttribute('src',u||MAPA_URL)}
 function noPainel(a){if(a.id==='mapa'){abrirMapa();return}
  painelApp=a;var f=$('frApp');if(f.getAttribute('data-id')!==a.id){f.setAttribute('src',a.url);f.setAttribute('data-id',a.id);$('fHint').style.display=(/script\.google\.com/.test(a.url)?'none':'flex')}
@@ -401,6 +422,15 @@ $('fPhone').onclick=function(){noCelular(painelApp||appPor('mapa')||appsPadrao()
 $('fHintGo').onclick=function(){if(painelApp)noCelular(painelApp)};
 $('fHintX').onclick=function(){$('fHint').style.display='none'};
 $('goMap').onclick=abrirMapa;
+// Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
+function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
+ if(on){if(!f.getAttribute('src'))f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL)}
+ else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
+function espelhaVel(){if(velUlt==null)return;var f=$('frHome');try{var d=f.contentDocument,n=d&&d.getElementById('velN');if(!n)return;if(n.textContent!==velUlt)n.textContent=velUlt;
+ if(!n._pc){n._pc=1;new f.contentWindow.MutationObserver(function(){if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt}).observe(n,{childList:true,characterData:true,subtree:true})}}catch(e){}}
+setInterval(espelhaVel,1000);
+$('mapVolta').onclick=function(){document.body.classList.remove('mapaCheio')};
+
 // Tiles
 function tileHTML(a,comMenu){var o=ondeTxt(a);return '<div class="tile" data-id="'+esc(a.id)+'"><div class="ic" style="background:'+esc(a.cor||'#5c6b8a')+'">'+esc(a.ic||'⭐')+'</div><div class="nm">'+esc(a.nome)+'</div><span class="bd '+o[0]+'">'+o[1]+'</span>'+(comMenu?'<button class="dots" data-m="'+esc(a.id)+'" aria-label="Opções">⋮</button>':'')+'</div>'}
 function ligaTiles(cont){cont.querySelectorAll('.tile').forEach(function(t){var id=t.getAttribute('data-id'),tm=null,longo=false;
@@ -473,7 +503,7 @@ function marcaAjustes(){document.querySelectorAll('#v-aj .sw').forEach(function(
 document.querySelectorAll('#v-aj .sw').forEach(function(s){s.onclick=function(){var k=s.getAttribute('data-k');CFG[k]=!CFG[k];salva();marcaAjustes();aplicaAjustes()}});
 document.querySelectorAll('#v-aj .seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){CFG[g.getAttribute('data-k')]=b.getAttribute('data-v');salva();marcaAjustes();aplicaAjustes()}})});
 $('ajReset').onclick=function(){if(confirm('Voltar a lista de apps ao padrão?')){CFG.apps=appsPadrao();salva();desenhaApps();toast('Apps restaurados')}};
-function aplicaAjustes(){$('vel').style.display=CFG.vel?'':'none';montaPaineis();relogio();ligaGps();if(CFG.acesa)telaAcesa()}
+function aplicaAjustes(){homeMapa();$('vel').style.display=CFG.vel?'':'none';montaPaineis();relogio();ligaGps();if(CFG.acesa)telaAcesa()}
 // Relógio e data
 function relogio(){var d=new Date(),h=d.getHours(),m=('0'+d.getMinutes()).slice(-2),t;
  if(CFG.h24==='0'){var hh=h%12||12;t=hh+':'+m+(h<12?' AM':' PM')}else t=('0'+h).slice(-2)+':'+m;
@@ -483,7 +513,7 @@ setInterval(relogio,10000);
 // GPS e velocidade
 var gpsOn=false,ultimaPos=null,ultG=null;
 function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
-var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t}
+var velUlt=null;function mostraVel(v){var t=v==null?'--':String(Math.round(v));if(t===velUlt)return;velUlt=t;$('velN').textContent=t;$('velH').textContent=t;espelhaVel()}
 var gpsW=null,gpsT=0,gBuf=[],gUnico=0,gIntv=[],gAcc=0,gFonte='',velNum=null,diagAte=0,ultRein=0;
 // velocidade pelas posições: só o último trecho de 1 a 3 s (sem janela longa, para não atrasar)
 function velPorPosicoes(){if(gBuf.length<2)return null;var z=gBuf[gBuf.length-1];if(z.acc>60)return null;var a=null;
