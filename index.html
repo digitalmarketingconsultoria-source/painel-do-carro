@@ -346,7 +346,7 @@ body.mTocando.mapaHome #dBig{display:none}
           <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
         </div>
       </div>
-      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><label class="btn2" for="mPasta" style="cursor:pointer">📁 Escolher pasta</label><input type="file" id="mPasta" webkitdirectory directory multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><label class="btn2" for="mPasta" style="cursor:pointer">📁 Escolher pasta</label><button class="btn" id="mSinc">☁ Sincronizar do Drive</button><select id="mPastaSel" aria-label="Pasta de músicas" style="background:var(--p2);color:#fff;border:1px solid #2a3656;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700;min-height:44px"><option value="">🎵 Todas as pastas</option></select><input type="file" id="mPasta" webkitdirectory directory multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
       <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
       <div class="list" id="mLista"></div>
       <h3>Rádios</h3>
@@ -490,17 +490,17 @@ $('goMap').onclick=abrirMapa;
 var audM=new Audio();audM.preload='auto';var MDB=null,mFaixas=[],mAtual=-1,mAleOn=false,mRepM=0,mUrl=null,mHist=[];
 function mDB(){return new Promise(function(ok,no){if(MDB)return ok(MDB);var r=indexedDB.open('pcMusicas',1);r.onupgradeneeded=function(){r.result.createObjectStore('faixas',{keyPath:'id'})};r.onsuccess=function(){MDB=r.result;ok(MDB)};r.onerror=function(){no(r.error)}})}
 function mTx(modo){return mDB().then(function(db){return db.transaction('faixas',modo).objectStore('faixas')})}
-function mCarrega(){return mTx('readonly').then(function(st){return new Promise(function(ok){var out=[],c=st.openCursor();c.onsuccess=function(){var k=c.result;if(k){var v=k.value;out.push({id:v.id,nome:String(v.nome||'').replace(/(\.(mp3|m4a|mp4|aac|ogg|oga|opus|wav|flac|wma|webm))+$/i,'').trim()||v.nome,artista:v.artista||'',tam:v.tam||0,ordem:v.ordem||0});k.continue()}else ok(out)};c.onerror=function(){ok(out)}})}).then(function(l){var idAt=mFaixas[mAtual]&&mFaixas[mAtual].id;mFaixas=l.sort(function(a,b){return a.ordem-b.ordem});mAtual=idAt?mFaixas.findIndex(function(x){return x.id===idAt}):-1;mDesenha();mEstado();mUsoMostra()}).catch(function(){$('mUso').textContent='Este navegador não deixou guardar músicas.'})}
+function mCarrega(){return mTx('readonly').then(function(st){return new Promise(function(ok){var out=[],c=st.openCursor();c.onsuccess=function(){var k=c.result;if(k){var v=k.value;out.push({id:v.id,nome:String(v.nome||'').replace(/(\.(mp3|m4a|mp4|aac|ogg|oga|opus|wav|flac|wma|webm))+$/i,'').trim()||v.nome,artista:v.artista||'',tam:v.tam||0,ordem:v.ordem||0,fid:v.fid||'',pasta:v.pasta||''});k.continue()}else ok(out)};c.onerror=function(){ok(out)}})}).then(function(l){var idAt=mFaixas[mAtual]&&mFaixas[mAtual].id;mTodas=l.sort(function(a,b){return a.ordem-b.ordem});mPastasMonta();var ps=mPastaEsc();mFaixas=ps?mTodas.filter(function(x){return ps==='~'?!x.pasta:x.pasta===ps}):mTodas.slice();mAtual=idAt?mFaixas.findIndex(function(x){return x.id===idAt}):-1;mDesenha();mEstado();mUsoMostra()}).catch(function(){$('mUso').textContent='Este navegador não deixou guardar músicas.'})}
 function mHora(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
 function mDesenha(){var l=$('mLista'),q=($('mBusca').value||'').toLowerCase();
- if(!mFaixas.length){l.innerHTML='<div class="muted">Nenhuma música ainda. Toque em "＋ Adicionar músicas" e escolha os arquivos MP3 do aparelho, ou a pasta compactada (.zip) baixada do Google Drive.</div>';return}
+ if(!mFaixas.length){l.innerHTML=mTodas.length?'<div class="muted">Nenhuma música desta pasta neste aparelho ainda. Toque em ☁ Sincronizar do Drive para baixar.</div>':'<div class="muted">Nenhuma música ainda. Toque em "＋ Adicionar músicas" e escolha os arquivos MP3 do aparelho, ou a pasta compactada (.zip) baixada do Google Drive.</div>';return}
  l.innerHTML=mFaixas.map(function(f,i){if(q&&(f.nome+' '+f.artista).toLowerCase().indexOf(q)<0)return '';var on=i===mAtual;
   return '<div class="it'+(on?' on':'')+'"><div class="n">'+esc(f.nome)+'<small>'+esc(f.artista||'')+'</small></div><button class="go" data-i="'+i+'">'+(on&&!audM.paused?'❚❚':'▶')+'</button><button class="x" data-x="'+i+'" aria-label="Tirar">✕</button></div>'}).join('');
  l.querySelectorAll('.go').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-i');if(i===mAtual){mPlayPausa()}else mToca(i)}});
  l.querySelectorAll('.x').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-x'),f=mFaixas[i];if(!f||!confirm('Tirar "'+f.nome+'" do painel?'))return;if(i===mAtual){audM.pause();mAtual=-1}
   mTx('readwrite').then(function(st){st.delete(f.id);st.transaction.oncomplete=function(){mCarrega()}})}})}
-function mUsoMostra(){var t=mFaixas.reduce(function(a,f){return a+f.tam},0);var txt=mFaixas.length?mFaixas.length+' música(s) guardada(s) neste aparelho, '+Math.round(t/1048576)+' MB':'';
- if(navigator.storage&&navigator.storage.estimate&&mFaixas.length)navigator.storage.estimate().then(function(e){var livre=Math.max(0,(e.quota||0)-(e.usage||0));$('mUso').textContent=txt+'. Espaço livre para o painel: '+Math.round(livre/1073741824*10)/10+' GB.'});else $('mUso').textContent=txt}
+function mUsoMostra(){var t=mTodas.reduce(function(a,f){return a+f.tam},0);var txt=mTodas.length?mTodas.length+' música(s) guardada(s) neste aparelho, '+Math.round(t/1048576)+' MB'+(mPastaEsc()?' ('+mFaixas.length+' nesta pasta)':''):'';
+ if(navigator.storage&&navigator.storage.estimate&&mTodas.length)navigator.storage.estimate().then(function(e){var livre=Math.max(0,(e.quota||0)-(e.usage||0));$('mUso').textContent=txt+'. Espaço livre para o painel: '+Math.round(livre/1073741824*10)/10+' GB.'});else $('mUso').textContent=txt}
 var M_EXT=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma|webm|mp4)$/i,M_TIPO={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',flac:'audio/flac',webm:'audio/webm',wma:'audio/x-ms-wma'};
 // Lê o .zip aos pedaços (não carrega o arquivo inteiro na memória): funciona com .zip grande no celular e na central
 function mLe(b,a,z){return b.slice(a,z).arrayBuffer().then(function(x){return new DataView(x)})}
@@ -585,6 +585,51 @@ $('mhP').onclick=function(){mPlayPausa();setTimeout(mHome,150)};$('mhProx').oncl
 $('mhAle').onclick=function(){$('mAle').click();mHome()};$('mhRep').onclick=function(){$('mRep').click();mHome()};$('mhLista').onclick=function(){mostra('midia')};
 ['play','pause','timeupdate','loadedmetadata'].forEach(function(ev){audM.addEventListener(ev,mHome)});setInterval(mHome,1000);
 aplicaVista();
+
+// Sincronizar com a pasta de músicas do Google Drive (via o app do Google do painel): baixa só o que falta
+var PC_GAS='https://script.google.com/macros/s/AKfycbyZC-3099sRzW3ObdrVbgvixt0B4UduzslL_7txRQldvus5N-lsPJnAtQ1uHyY8A4ws_Q/exec',MUS_PASTA='';
+function mPastaId(){var v=localStorage.getItem('pcMusPasta')||MUS_PASTA||'';return v}
+function mApi(q){if(window.google&&google.script&&google.script.run){var o={};q.split('&').forEach(function(x){var kv=x.split('=');o[decodeURIComponent(kv[0])]=decodeURIComponent(kv[1]||'')});return new Promise(function(ok,no){google.script.run.withSuccessHandler(function(j){if(j&&j.erro)no(new Error(j.erro));else ok(j)}).withFailureHandler(function(e){no(e)}).musicaGS(o)})}
+ return fetch(PC_GAS+'?'+q+'&_='+Date.now(),{redirect:'follow',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j})}
+function mB64(b64,tipo){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:tipo||'audio/mpeg'})}
+var mSincOn=false;
+function mSincroniza(){if(mSincOn){toast('A sincronização já está rodando');return}
+ if(mOcupado){toast('Espere terminar de guardar as músicas');return}
+ var pid=mPastaId();if(!pid){var l=prompt('Cole o link da pasta de músicas do Google Drive');if(!l)return;var m=String(l).match(/[-\w]{25,}/);if(!m){toast('Não reconheci esse link da pasta');return}pid=m[0];localStorage.setItem('pcMusPasta',pid)}
+ if(!navigator.onLine){toast('Sem internet agora. Sincronize quando a internet estiver ligada.');return}
+ mSincOn=true;mOcupado=true;$('mSinc').disabled=true;$('mUso').textContent='Buscando a lista de músicas no Drive…';
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ var ok=0,falha=0,ja=0,total=0,feito=0;
+ mApi('musica=lista&k='+encodeURIComponent(pid)).then(function(j){
+  var lista=(j.arquivos||[]).filter(function(a){return M_EXT.test(a.nome)});mPastasGuarda(lista,j.pastas);
+  var ps=mPastaEsc();if(ps&&ps!=='~')lista=lista.filter(function(a){return (a.pasta||'')===ps});
+  var tem={},temN={},marca=[];mTodas.forEach(function(f){if(f.fid)tem[f.fid]=f;temN[f.nome.toLowerCase()+'|'+f.tam]=f});
+  var falta=lista.filter(function(a){var na=mNomeArt(a.nome),x=tem[a.id]||temN[na.nome.toLowerCase()+'|'+a.tam];if(x){ja++;if((x.pasta||'')!==(a.pasta||''))marca.push([x.id,a.pasta||'',a.id]);return false}return true});
+  return mMarcaPastas(marca).then(function(){return falta});}).then(function(falta){if(!falta)return;
+  total=falta.length;if(!total)return;
+  var i=0;function um(){if(i>=falta.length)return Promise.resolve();var a=falta[i++];
+   return mApi('musica=arq&k='+encodeURIComponent(pid)+'&id='+encodeURIComponent(a.id)).then(function(r){
+     var b=mB64(r.b64,r.tipo),na=mNomeArt(a.nome),id='m'+Date.now()+'_'+(mSeq++);
+     return mTx('readwrite').then(function(st){return new Promise(function(res,rej){st.put({id:id,nome:na.nome,artista:na.artista,tam:a.tam,ordem:Date.now()*1000+mSeq,blob:b,fid:a.id,pasta:a.pasta||''});st.transaction.oncomplete=res;st.transaction.onerror=st.transaction.onabort=function(){rej(st.transaction.error)}})})
+    }).then(function(){ok++},function(){falha++}).then(function(){feito++;$('mUso').textContent='Baixando do Drive: '+feito+' de '+total+'… '+a.nome;if(feito%10===0)mCarrega();return um()})}
+  return Promise.all([um(),um(),um()])
+ }).then(function(){var msg=ok?ok+' música(s) nova(s) baixada(s) do Drive':'Nenhuma música nova no Drive';if(ja)msg+='. '+ja+' já estavam neste aparelho';if(falha)msg+='. '+falha+' não baixaram (tente sincronizar de novo)';toast(msg,9000)},
+  function(e){var t=String(e&&e.message||e);toast(/pasta/.test(t)?'O painel ainda não tem acesso a essa pasta do Drive':'Não consegui falar com o Drive agora ('+t+'). Tente de novo.',9000)})
+ .then(function(){mSincOn=false;mOcupado=false;$('mSinc').disabled=false;mCarrega()})}
+$('mSinc').onclick=mSincroniza;
+// Pastas do Drive: escolher qual pasta tocar (Todas, ou uma das pastas de dentro da pasta de músicas)
+var mTodas=[];
+function mPastaEsc(){return localStorage.getItem('pcMusPastaSel')||''}
+function mPastasConhecidas(){var v=[];try{v=JSON.parse(localStorage.getItem('pcMusPastas')||'[]')||[]}catch(e){}return v}
+function mPastasGuarda(lista,extra){var n={};(extra||[]).forEach(function(p){if(p)n[p]=1});localStorage.setItem('pcMusPastasT',String(Date.now()));lista.forEach(function(a){if(a.pasta)n[a.pasta]=1});var v=Object.keys(n).sort(function(a,b){return a.localeCompare(b)});if(v.length)localStorage.setItem('pcMusPastas',JSON.stringify(v));mPastasMonta()}
+function mPastasMonta(){var sel=$('mPastaSel');if(!sel)return;var n={},semP=false;mPastasConhecidas().forEach(function(p){n[p]=1});mTodas.forEach(function(f){if(f.pasta)n[f.pasta]=1;else semP=true});
+ var v=Object.keys(n).sort(function(a,b){return a.localeCompare(b)}),ps=mPastaEsc();if(ps&&ps!=='~'&&!n[ps])v.push(ps);
+ var h='<option value="">🎵 Todas as pastas</option>'+v.map(function(p){return '<option value="'+esc(p)+'">📁 '+esc(p)+'</option>'}).join('')+(semP&&v.length?'<option value="~">📁 Outras músicas</option>':'');
+ if(sel.innerHTML!==h)sel.innerHTML=h;sel.value=ps;sel.style.display=v.length?'':'none'}
+function mMarcaPastas(l){if(!l.length)return Promise.resolve();return mTx('readwrite').then(function(st){return new Promise(function(ok){l.forEach(function(x){var r=st.get(x[0]);r.onsuccess=function(){var v=r.result;if(v){v.pasta=x[1];if(!v.fid)v.fid=x[2];st.put(v)}}});st.transaction.oncomplete=st.transaction.onerror=st.transaction.onabort=function(){ok()}})})}
+$('mPastaSel').onchange=function(){var v=this.value;localStorage.setItem('pcMusPastaSel',v);mAtual=-1;mHist=[];mCarrega().then(function(){var ps=mPastaEsc();toast(ps?(mFaixas.length?'Tocando só a pasta '+(ps==='~'?'Outras músicas':ps)+': '+mFaixas.length+' música(s)':'Nenhuma música desta pasta no aparelho ainda. Toque em ☁ Sincronizar do Drive para baixar.'):'Tocando todas as pastas')})};
+// Descobre os nomes das pastas no Drive uma vez (para aparecer a escolha antes da primeira sincronização)
+setTimeout(function(){if((mPastasConhecidas().length&&Date.now()-(+localStorage.getItem('pcMusPastasT')||0)<864e5)||!navigator.onLine)return;var pid=mPastaId();if(!pid)return;mApi('musica=lista&k='+encodeURIComponent(pid)).then(function(j){mPastasGuarda((j.arquivos||[]).filter(function(a){return M_EXT.test(a.nome)}),j.pastas)},function(){})},4000);
 mCarrega();
 
 // Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
