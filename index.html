@@ -595,15 +595,19 @@ setInterval(soMapaIframe,1000);
 var satFalhas=0,satProbeT=0;
 function satProbe(){var agora=Date.now();if(agora-satProbeT<30000)return;satProbeT=agora;if(!navigator.onLine){satFalhas=2;return}
  var ok=false;Promise.race([fetch('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/4/3?_='+agora,{mode:'no-cors',cache:'no-store'}).then(function(){ok=true}),new Promise(function(r){setTimeout(r,7000)})]).then(function(){satFalhas=ok?0:satFalhas+1},function(){satFalhas++})}
+function pcBaseRuas(M,op){var skip=['trf','sat-r','sat-rc','via-terra','via-asf','via-ml','rota-f','rota','rota-b','alt'];M.getStyle().layers.forEach(function(l){if(skip.indexOf(l.id)<0&&l.type==='line'&&l['source-layer']==='transportation'){try{M.setPaintProperty(l.id,'line-opacity',op)}catch(e){}}})}
 function pcRuasMapa(){try{var f=$('frHome'),w=f&&f.contentWindow,d=w&&w.document;if(!d||!w.maplibregl)return;
  if(!w.__pcMapHook){var PM=w.maplibregl.Map.prototype,o=PM.triggerRepaint;PM.triggerRepaint=function(){w.__pcMap=this;return o.apply(this,arguments)};w.__pcMapHook=1;try{w.dispatchEvent(new w.Event('resize'))}catch(e){}}
  var M=w.__pcMap,so=d.documentElement.classList.contains('pcSoMapa');if(!M||!M.getLayer||!M.getLayer('sat-r'))return;
  var terra=['any',['==',['get','surface'],'unpaved'],['==',['get','class'],'track']];
- if(so){if(M.getPaintProperty('sat-r','line-opacity')!==0.92){if(!w.__pcRuaOrig)w.__pcRuaOrig={c:M.getPaintProperty('sat-r','line-color'),o:M.getPaintProperty('sat-r','line-opacity'),co:M.getPaintProperty('sat-rc','line-opacity'),z:M.getLayer('sat-r').maxzoom||15};
+ if(so){if(M.getPaintProperty('sat-r','line-opacity')!==0.92){if(!w.__pcRuaOrig)w.__pcRuaOrig={c:M.getPaintProperty('sat-r','line-color'),o:M.getPaintProperty('sat-r','line-opacity'),co:M.getPaintProperty('sat-rc','line-opacity'),w:M.getPaintProperty('sat-r','line-width'),wc:M.getPaintProperty('sat-rc','line-width'),z:M.getLayer('sat-r').maxzoom||15};
    M.setLayerZoomRange('sat-r',10,24);M.setLayerZoomRange('sat-rc',10,24);
    M.setPaintProperty('sat-r','line-color',['case',terra,'#d4945a',['match',['get','class'],['motorway','trunk'],'#ffd34d',['primary','secondary'],'#fff4cc','#ffffff']]);
-   M.setPaintProperty('sat-r','line-opacity',0.92);M.setPaintProperty('sat-rc','line-opacity',0.8)}}
- else if(w.__pcRuaOrig&&M.getPaintProperty('sat-r','line-opacity')===0.92){var O=w.__pcRuaOrig;M.setLayerZoomRange('sat-r',10,O.z);M.setLayerZoomRange('sat-rc',10,O.z);M.setPaintProperty('sat-r','line-color',O.c);M.setPaintProperty('sat-r','line-opacity',O.o==null?0.72:O.o);M.setPaintProperty('sat-rc','line-opacity',O.co==null?0.6:O.co)}
+   var cl=['get','class'],mt=['motorway','trunk'],ps=['primary','secondary'],LW=function(k){return ['interpolate',['exponential',1.5],['zoom'],10,['match',cl,mt,2.5+k,ps,2+k,1.2+k],14,['match',cl,mt,8+k,ps,6.5+k,4.5+k],16,['match',cl,mt,15+k,ps,12+k,9+k],18,['match',cl,mt,28+k,ps,23+k,17+k]]};M.setPaintProperty('sat-r','line-width',LW(0));M.setPaintProperty('sat-rc','line-width',LW(3));
+   M.setPaintProperty('sat-r','line-opacity',0.92);M.setPaintProperty('sat-rc','line-opacity',0.8)}
+  var bs0=d.getElementById('bSat');if(bs0&&/RUA/.test(bs0.textContent||'')){pcBaseRuas(M,0);w.__pcBase=1}}
+ else if(w.__pcRuaOrig&&M.getPaintProperty('sat-r','line-opacity')===0.92){var O=w.__pcRuaOrig;M.setLayerZoomRange('sat-r',10,O.z);M.setLayerZoomRange('sat-rc',10,O.z);M.setPaintProperty('sat-r','line-color',O.c);M.setPaintProperty('sat-r','line-opacity',O.o==null?0.72:O.o);M.setPaintProperty('sat-rc','line-opacity',O.co==null?0.6:O.co);if(O.w)M.setPaintProperty('sat-r','line-width',O.w);if(O.wc)M.setPaintProperty('sat-rc','line-width',O.wc)}
+ if(!so&&w.__pcBase){w.__pcBase=0;var bs=d.getElementById('bSat');pcBaseRuas(M,bs&&/RUA/.test(bs.textContent||'')?0.55:1)}
  var b=d.getElementById('bSat');if(!b)return;var satOn=/RUA/.test(b.textContent||'');
  if(so){satProbe();var off=satFalhas>=2;
   if(off&&satOn){w.__pcAutoRua=1;b.click()}
