@@ -230,6 +230,30 @@ body.mapaCheio #clkCard,body.mapaCheio #wxCard{display:none!important}
 @media (orientation:portrait){#velMapa{width:clamp(72px,22vw,110px);height:clamp(72px,22vw,110px)}#velMapa b{font-size:clamp(30px,9vw,50px)}}
 body.rrVel #velMapa{display:none}
 
+
+/* v26: opções de tela */
+#musCard,#mapaHora{display:none}
+body.mapaHome.vista2:not(.mapaCheio) #v-inicio #home{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'mus clk'}
+body.vista2:not(.mapaCheio) #mapCard,body.vista2:not(.mapaCheio) #wxCard,body.vista2 #spdCard{display:none!important}
+body.vista2:not(.mapaCheio) #musCard{display:flex}
+body.vista2 #mMini{display:none!important}
+body.vista2 #dBig{display:block!important}
+body.vista2 #hBig{font-size:clamp(54px,min(22vh,11vw),150px)}
+@media (orientation:portrait){body.mapaHome.vista2:not(.mapaCheio) #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.6fr);grid-template-areas:'clk' 'mus'}body.vista2 #hBig{font-size:clamp(48px,min(12vh,20vw),120px)}}
+#musCard{grid-area:mus;flex-direction:column;justify-content:center;gap:clamp(6px,2vh,16px);overflow:hidden;min-height:0}
+.mhTop{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--gold2);font-weight:700;font-size:clamp(13px,min(3vh,1.6vw),18px)}
+.mhTop .btn2{padding:6px 12px;font-size:14px}
+#mhN{color:var(--tx);font-weight:800;font-size:clamp(18px,min(6vh,3.2vw),40px);line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#mhA{font-size:clamp(13px,min(3.2vh,1.8vw),20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhSeek{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px}.mhSeek input{flex:1}
+.mhB{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px)}
+.mhB button{width:clamp(44px,min(12vh,6vw),68px);height:clamp(44px,min(12vh,6vw),68px);border-radius:50%;background:var(--p2);border:1px solid var(--p3);color:var(--tx);font-size:clamp(18px,min(5vh,2.6vw),28px);display:inline-flex;align-items:center;justify-content:center}
+.mhB button.big{width:clamp(60px,min(17vh,8.5vw),96px);height:clamp(60px,min(17vh,8.5vw),96px);background:var(--gold);border-color:var(--gold);color:var(--gtx);font-weight:800;font-size:clamp(24px,min(7vh,3.6vw),40px)}
+.mhB button.on{border-color:var(--gold);background:#3a2f0a}
+body.mapaHome.vista3 #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'map'}
+body.vista3 #clkCard,body.vista3 #wxCard{display:none!important}
+body.vista3:not(.mapaCheio) #mapaHora{display:block;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:rgba(11,18,32,.88);color:#f3f5f9;border:1px solid var(--gold);border-radius:16px;padding:4px 18px;font-weight:800;font-size:clamp(26px,min(9vh,5vw),52px);line-height:1.1;pointer-events:none;font-variant-numeric:tabular-nums}
+#mapCard{position:relative}
 /* v25: navegação embutida cabe na tela, sem rolar */
 body.mapaHome #v-inicio.view{overflow:hidden}
 body.mapaHome #v-inicio #home>*{min-height:0}
@@ -271,15 +295,15 @@ body.mTocando.mapaHome #dBig{display:none}
       <div id="offl" title="O painel, o velocímetro, o Radar &amp; Rota e as Orações seguem funcionando">📴 Sem internet</div>
       <div id="clima" class="muted">Clima…</div>
       <div id="vel"><b id="velN">--</b><small>km/h</small></div>
-      <div id="zBtns"><button id="zMenos" aria-label="Diminuir">A−</button><button id="zMais" aria-label="Aumentar">A+</button></div>
+      <button id="vistaBtn" class="upb" aria-label="Trocar a tela">▦ <span class="t" id="vistaT">Tela 1</span></button><div id="zBtns"><button id="zMenos" aria-label="Diminuir">A−</button><button id="zMais" aria-label="Aumentar">A+</button></div>
       <button id="upBtn" class="upb" aria-label="Atualizar">⟳ <span class="t">Atualizar</span></button>
       <button id="fsBtn" class="fsb">⛶ <span class="t">Tela cheia</span></button>
     </header>
 
     <section id="v-inicio" class="view on">
       <div id="home">
-        <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe><div id="velMapa"><b id="velM">--</b><small>km/h</small></div></div>
-        <div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div><div id="mMini"><div id="mMiniN"></div><div class="mMiniB"><button id="mMiniAnt" aria-label="Anterior">⏮</button><button id="mMiniP" aria-label="Tocar">▶</button><button id="mMiniProx" aria-label="Próxima">⏭</button></div></div><div id="dgClk" class="muted" style="font-size:13px;margin-top:6px;color:var(--tx)"></div></div>
+        <div class="card" id="mapCard"><iframe id="frHome" title="Radar &amp; Rota" allow="geolocation; screen-wake-lock; autoplay; microphone; fullscreen"></iframe><div id="velMapa"><b id="velM">--</b><small>km/h</small></div><div id="mapaHora">--:--</div></div>
+        <div class="card" id="musCard"><div class="mhTop"><span>🎵 Tocando agora</span><button class="btn2" id="mhLista">☰ Lista</button></div><div id="mhN">Nenhuma música tocando</div><div id="mhA" class="muted"></div><div class="mhSeek"><span id="mhT0">0:00</span><input type="range" id="mhSeek" min="0" max="1000" value="0"><span id="mhT1">0:00</span></div><div class="mhB"><button id="mhAle" aria-label="Aleatório">🔀</button><button id="mhAnt" aria-label="Anterior">⏮</button><button id="mhP" class="big" aria-label="Tocar">▶</button><button id="mhProx" aria-label="Próxima">⏭</button><button id="mhRep" aria-label="Repetir">🔁</button></div></div><div class="card" id="clkCard"><b id="hBig">--:--</b><div id="dBig" class="muted"></div><div id="mMini"><div id="mMiniN"></div><div class="mMiniB"><button id="mMiniAnt" aria-label="Anterior">⏮</button><button id="mMiniP" aria-label="Tocar">▶</button><button id="mMiniProx" aria-label="Próxima">⏭</button></div></div><div id="dgClk" class="muted" style="font-size:13px;margin-top:6px;color:var(--tx)"></div></div>
         <div id="homeOld">
         <div id="goMap" class="card"><div class="ic" style="background:#1f6feb">🧭</div><div style="flex:1"><div class="muted">Navegação principal</div><b>Radar &amp; Rota</b><div class="muted">Para onde vamos? Rotas com alerta de radares.</div></div><span class="btn">Abrir ▶</span></div>
         </div>
@@ -361,8 +385,8 @@ body.mTocando.mapaHome #dBig{display:none}
     </section>
 
     <section id="v-aj" class="view">
-      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 25</small></h2>
-      <div class="opt"><div class="l">Mapa na tela inicial<small>Mostra o Radar &amp; Rota na tela inicial, com o relógio e o clima ao lado. Desligado, volta o velocímetro.</small></div><div class="sw" data-k="mapaHome"></div></div>
+      <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 26</small></h2>
+      <div class="opt"><div class="l">Tela inicial<small>1: mapa com navegação, relógio e clima. 2: player de música e relógio. 3: só o mapa em satélite, com relógio e aviso de radar.</small></div><div class="seg" data-k="vista"><button data-v="1">1 Mapa</button><button data-v="2">2 Música</button><button data-v="3">3 Só mapa</button></div></div>
       <div class="opt"><div class="l">Mapa da tela inicial em satélite<small>O Radar &amp; Rota da tela inicial sempre abre no modo satélite.</small></div><div class="sw" data-k="mapaSat"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
       <div class="opt"><div class="l">Lado do mapa na tela dividida</div><div class="seg" data-k="lado"><button data-v="esq">Esquerda</button><button data-v="dir">Direita</button></div></div>
@@ -412,7 +436,7 @@ function appsPadrao(){return [
  {id:'gmaps',nome:'Google Maps',ic:'🗺️',cor:'#0f9d9a',url:'https://www.google.com/maps',embed:false,onde:'celular'},
  {id:'agenda',nome:'Agenda',ic:'📅',cor:'#e8590c',url:'https://calendar.google.com/',embed:false,onde:'celular'}
 ];}
-var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1',mapaHome:true,mapaSat:true};
+var CFG={ts:0,apps:appsPadrao(),radios:[],contatos:[],split:true,lado:'esq',vel:true,acesa:true,abreMapa:false,h24:'1',mapaHome:true,mapaSat:true,vista:'1'};
 var GS=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -541,15 +565,32 @@ $('mPlay').onclick=mPlayPausa;$('mProx').onclick=function(){mProxima(false)};$('
 $('mAle').onclick=function(){mAleOn=!mAleOn;mHist=[];mEstado();toast(mAleOn?'Aleatório ligado':'Aleatório desligado')};
 $('mRep').onclick=function(){mRepM=(mRepM+1)%3;mEstado();toast(['Sem repetir','Repetir todas','Repetir esta música'][mRepM])};
 ['mMiniAnt','mMiniP','mMiniProx'].forEach(function(id){$(id).addEventListener('click',function(e){e.stopPropagation();if(id==='mMiniP')mPlayPausa();else if(id==='mMiniProx')mProxima(false);else mAnterior()})});
+
+// Opções de tela: 1 = mapa com navegação, relógio e clima; 2 = player de música e relógio; 3 = só o mapa (satélite, sem navegação)
+function vistaAtual(){var v=String(CFG.vista||'1');return /^[123]$/.test(v)?v:'1'}
+function aplicaVista(){var v=vistaAtual(),b=document.body;b.classList.toggle('vista2',v==='2');b.classList.toggle('vista3',v==='3');var t=$('vistaT');if(t)t.textContent='Tela '+v;soMapaIframe()}
+function soMapaIframe(){try{var d=$('frHome').contentDocument;if(!d||!d.documentElement)return;var so=document.body.classList.contains('vista3')&&!document.body.classList.contains('mapaCheio');d.documentElement.classList.toggle('pcSoMapa',so);
+ if(so){var top=d.getElementById('top');if(top&&top.nextElementSibling){var n=top.parentNode.children;for(var i=0;i<n.length;i++){var e=n[i];if(e.id||e.classList.contains('pcFav'))continue;var r=e.getBoundingClientRect(),tr=top.getBoundingClientRect();if(r.height&&r.top>=tr.bottom-2&&r.top<tr.bottom+70&&r.height<90&&e.querySelector('button'))e.classList.add('pcFav')}}}}catch(e){}}
+setInterval(soMapaIframe,1000);
+$('vistaBtn').onclick=function(){var v=String((+vistaAtual())%3+1);CFG.vista=v;CFG.mapaHome=true;salva();document.body.classList.remove('mapaCheio');if(typeof marcaAjustes==='function')marcaAjustes();homeMapa();toast(['','Tela 1: mapa, relógio e clima','Tela 2: música e relógio','Tela 3: só o mapa'][+v])};
+function mHome(){var f=mFaixas[mAtual],toc=f&&!audM.paused;$('mhN').textContent=f?f.nome:(mFaixas.length?'Toque ▶ para começar':'Nenhuma música no aparelho');$('mhA').textContent=f?(f.artista||''):(mFaixas.length?mFaixas.length+' música(s) guardada(s)':'Adicione em Mídia > Minhas músicas');
+ $('mhP').textContent=toc?'❚❚':'▶';$('mhAle').classList.toggle('on',mAleOn);$('mhRep').classList.toggle('on',mRepM>0);$('mhRep').textContent=mRepM===2?'🔂':'🔁';
+ var d=audM.duration||0;$('mhT0').textContent=mHora(f?audM.currentTime:0);$('mhT1').textContent=mHora(f?d:0);if(!mhArr)$('mhSeek').value=f&&d?Math.round(audM.currentTime/d*1000):0;
+ var h=$('hBig');if(h)$('mapaHora').textContent=h.textContent}
+var mhArr=false;$('mhSeek').addEventListener('input',function(){mhArr=true});$('mhSeek').addEventListener('change',function(){var d=audM.duration||0;if(d&&mFaixas[mAtual])audM.currentTime=$('mhSeek').value/1000*d;mhArr=false});
+$('mhP').onclick=function(){mPlayPausa();setTimeout(mHome,150)};$('mhProx').onclick=function(){mProxima(false)};$('mhAnt').onclick=function(){mAnterior()};
+$('mhAle').onclick=function(){$('mAle').click();mHome()};$('mhRep').onclick=function(){$('mRep').click();mHome()};$('mhLista').onclick=function(){mostra('midia')};
+['play','pause','timeupdate','loadedmetadata'].forEach(function(ev){audM.addEventListener(ev,mHome)});setInterval(mHome,1000);
+aplicaVista();
 mCarrega();
 
 // Mapa na tela inicial: o Radar & Rota fica embutido; o número de velocidade dele mostra a velocidade do painel (que pode vir do celular)
-function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);
+function homeMapa(){var on=CFG.mapaHome!==false,f=$('frHome');document.body.classList.toggle('mapaHome',on);aplicaVista();
  if(on){if(!f.getAttribute('src')){mapaEscuro();f.setAttribute('src',(appPor('mapa')||{}).url||MAPA_URL);geoGancho(f)}}
  else{document.body.classList.remove('mapaCheio');if(f.getAttribute('src')){f.removeAttribute('src');try{f.contentWindow.location.replace('about:blank')}catch(e){}}}}
 // Radar & Rota embutido igual ao sozinho: usa o velocímetro dele (com a velocidade do painel), menor, mais alto e arrastável; aviso de manobra menor
 function espelhaVel(){var f=$('frHome'),ok=false;try{var d=f.contentDocument,v=d&&d.getElementById('vel'),n=d&&d.getElementById('velN');
- if(d&&d.head&&!d.getElementById('pcEmbed')){var st=d.createElement('style');st.id='pcEmbed';st.textContent='#nav{transform:scale(.72);transform-origin:top center}#vel{touch-action:none;pointer-events:auto;cursor:grab}#navB{padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-radius:12px 12px 0 0;flex-wrap:nowrap}#navB .t{min-width:0}#navB .t b{font-size:clamp(15px,4.4vmin,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navB .t small{font-size:clamp(11px,3.2vmin,14px);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nbH{font-size:clamp(14px,4vmin,18px);white-space:nowrap}#nbH small{display:none}#navB button{min-width:0;padding:6px 12px;font-size:14px;min-height:0}#drawer{overflow-y:auto;overscroll-behavior:contain}#dc{flex:none;overflow:visible;min-height:auto}#dh{padding:6px 10px}#tabs{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px;padding:6px}#tabs button{min-height:46px;font-size:11px;gap:2px;padding:4px 2px}#tabs button i{font-size:18px}#dir{max-height:calc(100% - 130px);flex-wrap:wrap-reverse;align-content:flex-start;gap:6px}#dir button{width:40px;height:40px;font-size:16px}';d.head.appendChild(st)}
+ if(d&&d.head&&!d.getElementById('pcEmbed')){var st=d.createElement('style');st.id='pcEmbed';st.textContent='html.pcSoMapa #top,html.pcSoMapa #res,html.pcSoMapa #card,html.pcSoMapa #nav,html.pcSoMapa #navB,html.pcSoMapa #dir,html.pcSoMapa #fab,html.pcSoMapa #drawer,html.pcSoMapa #capa,html.pcSoMapa #bHud,html.pcSoMapa #bMovel,html.pcSoMapa #clima,html.pcSoMapa #hudp,html.pcSoMapa .pcFav{display:none!important}#nav{transform:scale(.72);transform-origin:top center}#vel{touch-action:none;pointer-events:auto;cursor:grab}#navB{padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-radius:12px 12px 0 0;flex-wrap:nowrap}#navB .t{min-width:0}#navB .t b{font-size:clamp(15px,4.4vmin,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navB .t small{font-size:clamp(11px,3.2vmin,14px);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nbH{font-size:clamp(14px,4vmin,18px);white-space:nowrap}#nbH small{display:none}#navB button{min-width:0;padding:6px 12px;font-size:14px;min-height:0}#drawer{overflow-y:auto;overscroll-behavior:contain}#dc{flex:none;overflow:visible;min-height:auto}#dh{padding:6px 10px}#tabs{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px;padding:6px}#tabs button{min-height:46px;font-size:11px;gap:2px;padding:4px 2px}#tabs button i{font-size:18px}#dir{max-height:calc(100% - 130px);flex-wrap:wrap-reverse;align-content:flex-start;gap:6px}#dir button{width:40px;height:40px;font-size:16px}';d.head.appendChild(st)}
  if(v&&n&&v.offsetParent!==null&&v.getBoundingClientRect().width>0){ok=true;if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt;
   if(!n._pc){n._pc=1;new f.contentWindow.MutationObserver(function(){if(velUlt!=null&&n.textContent!==velUlt)n.textContent=velUlt}).observe(n,{childList:true,characterData:true,subtree:true})}
   rrVelArrasta(d,v);if(v._ap)v._ap()}}catch(e){}
@@ -645,7 +686,7 @@ $('tDial').onclick=function(){noCelular({nome:'o discador',url:'tel:'})};
 function marcaAjustes(){document.querySelectorAll('#v-aj .sw').forEach(function(s){s.classList.toggle('on',!!CFG[s.getAttribute('data-k')])});
  document.querySelectorAll('#v-aj .seg').forEach(function(g){var k=g.getAttribute('data-k');g.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',String(CFG[k])===b.getAttribute('data-v'))})})}
 document.querySelectorAll('#v-aj .sw').forEach(function(s){s.onclick=function(){var k=s.getAttribute('data-k');CFG[k]=!CFG[k];salva();marcaAjustes();aplicaAjustes()}});
-document.querySelectorAll('#v-aj .seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){CFG[g.getAttribute('data-k')]=b.getAttribute('data-v');salva();marcaAjustes();aplicaAjustes()}})});
+document.querySelectorAll('#v-aj .seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){var k=g.getAttribute('data-k');CFG[k]=b.getAttribute('data-v');if(k==='vista')CFG.mapaHome=true;salva();marcaAjustes();aplicaAjustes()}})});
 $('ajReset').onclick=function(){if(confirm('Voltar a lista de apps ao padrão?')){CFG.apps=appsPadrao();salva();desenhaApps();toast('Apps restaurados')}};
 function aplicaAjustes(){homeMapa();$('vel').style.display=CFG.vel?'':'none';montaPaineis();relogio();ligaGps();if(CFG.acesa)telaAcesa()}
 // Relógio e data
