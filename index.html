@@ -361,7 +361,7 @@ body.mTocando.mapaHome #dBig{display:none}
           <button class="mb" id="mAle" aria-label="Aleatório">🔀</button><button class="mb" id="mAnt" aria-label="Anterior">⏮</button><button class="mb mbig" id="mPlay" aria-label="Tocar">▶</button><button class="mb" id="mProx" aria-label="Próxima">⏭</button><button class="mb" id="mRep" aria-label="Repetir">🔁</button>
         </div>
       </div>
-      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><label class="btn2" for="mPasta" style="cursor:pointer">📁 Escolher pasta</label><button class="btn" id="mSinc">☁ Sincronizar do Drive</button><select id="mPastaSel" aria-label="Pasta de músicas" style="background:var(--p2);color:#fff;border:1px solid #2a3656;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700;min-height:44px"><option value="">🎵 Todas as pastas</option></select><input type="file" id="mPasta" webkitdirectory directory multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
+      <div class="row" style="margin:10px 0"><label class="btn" for="mArq" style="cursor:pointer">＋ Adicionar músicas</label><input type="file" id="mArq" multiple style="display:none"><label class="btn2" for="mAud" style="cursor:pointer">🎵 Pendrive / aparelho</label><input type="file" id="mAud" accept="audio/*" multiple style="display:none"><label class="btn2" for="mPasta" style="cursor:pointer">📁 Escolher pasta</label><button class="btn" id="mSinc">☁ Sincronizar do Drive</button><select id="mPastaSel" aria-label="Pasta de músicas" style="background:var(--p2);color:#fff;border:1px solid #2a3656;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700;min-height:44px"><option value="">🎵 Todas as pastas</option></select><input type="file" id="mPasta" webkitdirectory directory multiple style="display:none"><input id="mBusca" placeholder="Procurar música" style="flex:1;min-width:160px"></div>
       <div class="muted" id="mUso" style="font-size:13px;margin-bottom:8px"></div>
       <div class="list" id="mLista"></div>
       <h3>Rádios</h3>
@@ -540,6 +540,7 @@ function mSalva1(f){var na=mNomeArt(f.name),id='m'+Date.now()+'_'+(mSeq++);
   st.transaction.oncomplete=function(){ok()};st.transaction.onerror=st.transaction.onabort=function(){no(st.transaction.error||new Error('espaço'))}})})}
 var mOcupado=false;
 $('mPasta').onchange=function(){$('mArq').onchange.call(this)};
+$('mAud').onchange=function(){$('mArq').onchange.call(this)};
 $('mArq').onchange=function(){var sel=[].slice.call(this.files||[]);this.value='';if(!sel.length){toast('Nenhum arquivo foi escolhido');return}
  $('mUso').textContent='Lendo '+sel.length+' arquivo(s)…';toast('Lendo '+sel.length+' arquivo(s)…');
  if(mOcupado){toast('Espere terminar de guardar as músicas anteriores');return}mOcupado=true;
@@ -590,6 +591,26 @@ function aplicaVista(){var v=vistaAtual(),b=document.body;b.classList.toggle('vi
 function soMapaIframe(){try{var d=$('frHome').contentDocument;if(!d||!d.documentElement)return;var so=(document.body.classList.contains('vista3')||document.body.classList.contains('vista4'))&&!document.body.classList.contains('mapaCheio');d.documentElement.classList.toggle('pcSoMapa',so);
  if(so){var top=d.getElementById('top');if(top&&top.nextElementSibling){var n=top.parentNode.children;for(var i=0;i<n.length;i++){var e=n[i];if(e.id||e.classList.contains('pcFav'))continue;var r=e.getBoundingClientRect(),tr=top.getBoundingClientRect();if(r.height&&r.top>=tr.bottom-2&&r.top<tr.bottom+70&&r.height<90&&e.querySelector('button'))e.classList.add('pcFav')}}}}catch(e){}}
 setInterval(soMapaIframe,1000);
+// Telas 3 e 4 (sem navegação): ruas bem visíveis no satélite, terra em marrom e asfalto em branco; sem internet, troca sozinho para o mapa de ruas
+var satFalhas=0,satProbeT=0;
+function satProbe(){var agora=Date.now();if(agora-satProbeT<30000)return;satProbeT=agora;if(!navigator.onLine){satFalhas=2;return}
+ var ok=false;Promise.race([fetch('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/4/3?_='+agora,{mode:'no-cors',cache:'no-store'}).then(function(){ok=true}),new Promise(function(r){setTimeout(r,7000)})]).then(function(){satFalhas=ok?0:satFalhas+1},function(){satFalhas++})}
+function pcRuasMapa(){try{var f=$('frHome'),w=f&&f.contentWindow,d=w&&w.document;if(!d||!w.maplibregl)return;
+ if(!w.__pcMapHook){var PM=w.maplibregl.Map.prototype,o=PM.triggerRepaint;PM.triggerRepaint=function(){w.__pcMap=this;return o.apply(this,arguments)};w.__pcMapHook=1;try{w.dispatchEvent(new w.Event('resize'))}catch(e){}}
+ var M=w.__pcMap,so=d.documentElement.classList.contains('pcSoMapa');if(!M||!M.getLayer||!M.getLayer('sat-r'))return;
+ var terra=['any',['==',['get','surface'],'unpaved'],['==',['get','class'],'track']];
+ if(so){if(M.getPaintProperty('sat-r','line-opacity')!==0.92){if(!w.__pcRuaOrig)w.__pcRuaOrig={c:M.getPaintProperty('sat-r','line-color'),o:M.getPaintProperty('sat-r','line-opacity'),co:M.getPaintProperty('sat-rc','line-opacity'),z:M.getLayer('sat-r').maxzoom||15};
+   M.setLayerZoomRange('sat-r',10,24);M.setLayerZoomRange('sat-rc',10,24);
+   M.setPaintProperty('sat-r','line-color',['case',terra,'#d4945a',['match',['get','class'],['motorway','trunk'],'#ffd34d',['primary','secondary'],'#fff4cc','#ffffff']]);
+   M.setPaintProperty('sat-r','line-opacity',0.92);M.setPaintProperty('sat-rc','line-opacity',0.8)}}
+ else if(w.__pcRuaOrig&&M.getPaintProperty('sat-r','line-opacity')===0.92){var O=w.__pcRuaOrig;M.setLayerZoomRange('sat-r',10,O.z);M.setLayerZoomRange('sat-rc',10,O.z);M.setPaintProperty('sat-r','line-color',O.c);M.setPaintProperty('sat-r','line-opacity',O.o==null?0.72:O.o);M.setPaintProperty('sat-rc','line-opacity',O.co==null?0.6:O.co)}
+ var b=d.getElementById('bSat');if(!b)return;var satOn=/RUA/.test(b.textContent||'');
+ if(so){satProbe();var off=satFalhas>=2;
+  if(off&&satOn){w.__pcAutoRua=1;b.click()}
+  else if(!off&&!satOn&&w.__pcAutoRua){w.__pcAutoRua=0;b.click()}}
+ else if(w.__pcAutoRua&&!satOn&&satFalhas<2){w.__pcAutoRua=0;b.click()}
+}catch(e){}}
+setInterval(pcRuasMapa,2000);
 // Nome da rua onde o carro está passando (Telas 2 e 4), pela posição do GPS; precisa de internet (usa o mesmo serviço de endereços do Radar & Rota)
 var ruaUlt=null,ruaT=0,ruaPend=false;
 function ruaPos(){try{if(typeof ptPosAtiva==='function'&&ptPosAtiva()&&ptPos)return {la:ptPos.la,lo:ptPos.lo}}catch(e){}if(ultimaPos)return {la:ultimaPos.latitude,lo:ultimaPos.longitude};return null}
@@ -621,7 +642,9 @@ function mSincroniza(){if(mSincOn){toast('A sincronização já está rodando');
  if(mOcupado){toast('Espere terminar de guardar as músicas');return}
  var pid=mPastaId();if(!pid){var l=prompt('Digite o código das músicas (6 números). Só precisa na primeira vez.');if(!l)return;l=String(l).trim();var m=l.match(/[-\w]{25,}/)||l.replace(/\D/g,'').match(/^\d{4,8}$/);if(!m){toast('Não reconheci esse código');return}pid=m[0];localStorage.setItem('pcMusPasta',pid)}
  if(!navigator.onLine){toast('Sem internet agora. Sincronize quando a internet estiver ligada.');return}
- mSincOn=true;mOcupado=true;$('mSinc').disabled=true;$('mUso').textContent='Buscando a lista de músicas no Drive…';
+ mSincOn=true;mOcupado=true;$('mSinc').disabled=true;$('mUso').textContent='Buscando a lista de músicas no Drive…';localStorage.setItem('pcMusSincPend','1');
+ var wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(x){wl=x},function(){})}catch(e){}
+ var erro1='',cheio=false;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  var ok=0,falha=0,ja=0,total=0,feito=0;
  mApi('musica=lista&k='+encodeURIComponent(pid)).then(function(j){
@@ -631,15 +654,18 @@ function mSincroniza(){if(mSincOn){toast('A sincronização já está rodando');
   var falta=lista.filter(function(a){var na=mNomeArt(a.nome),x=tem[a.id]||temN[na.nome.toLowerCase()+'|'+a.tam];if(x){ja++;if((x.pasta||'')!==(a.pasta||''))marca.push([x.id,a.pasta||'',a.id]);return false}return true});
   return mMarcaPastas(marca).then(function(){return falta});}).then(function(falta){if(!falta)return;
   total=falta.length;if(!total)return;var base=Date.now()*1000;falta.forEach(function(x,k){x._i=k});
-  var i=0;function um(){if(i>=falta.length)return Promise.resolve();var a=falta[i++];
+  var prec=falta.reduce(function(a,x){return a+(x.tam||0)},0);try{if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){var livre=(e.quota||0)-(e.usage||0);if(e.quota&&livre<prec)toast('Pouco espaço: o painel tem '+(Math.round(livre/1073741824*10)/10)+' GB livres e estas músicas ocupam '+(Math.round(prec/1073741824*10)/10)+' GB. Vou baixar até encher; se quiser, escolha uma pasta só em Mídia.',12000)})}catch(e){}
+  var i=0;function um(){if(i>=falta.length||cheio)return Promise.resolve();var a=falta[i++];
    return mApi('musica=arq&k='+encodeURIComponent(pid)+'&id='+encodeURIComponent(a.id)).then(function(r){
      var b=mB64(r.b64,r.tipo),na=mNomeArt(a.nome),id='m'+Date.now()+'_'+(mSeq++);
      return mTx('readwrite').then(function(st){return new Promise(function(res,rej){st.put({id:id,nome:na.nome,artista:na.artista,tam:a.tam,ordem:base+(a._i||0),blob:b,fid:a.id,pasta:a.pasta||''});st.transaction.oncomplete=res;st.transaction.onerror=st.transaction.onabort=function(){rej(st.transaction.error)}})})
-    }).then(function(){ok++},function(){falha++}).then(function(){feito++;$('mUso').textContent='Baixando do Drive: '+feito+' de '+total+'… '+a.nome;if($('musT'))$('musT').textContent=feito+'/'+total;if(feito%10===0)mCarrega();return um()})}
-  return Promise.all([um(),um(),um()])
- }).then(function(){var msg=ok?ok+' música(s) nova(s) baixada(s) do Drive':'Nenhuma música nova no Drive';if(ja)msg+='. '+ja+' já estavam neste aparelho';if(falha)msg+='. '+falha+' não baixaram (tente sincronizar de novo)';toast(msg,9000)},
+    }).then(function(){ok++;mCarrega()},function(e){falha++;var t=String(e&&(e.name||e.message)||e);if(!erro1)erro1=t;if(/Quota/i.test(t))cheio=true}).then(function(){feito++;$('mUso').textContent='Baixando do Drive: '+feito+' de '+total+(falha?' ('+falha+' com erro)':'')+'… '+a.nome;if($('musT'))$('musT').textContent=feito+'/'+total;return um()})}
+  return Promise.all([um(),um()])
+ }).then(function(){var msg=ok?ok+' música(s) nova(s) baixada(s) do Drive':'Nenhuma música nova no Drive';if(ja)msg+='. '+ja+' já estavam neste aparelho';if(falha)msg+='. '+falha+' não baixaram'+(cheio?' porque o espaço do aparelho acabou':' (toque em ☁ Músicas de novo)')+(erro1&&!cheio?'. Erro: '+erro1:'');if(!falha||cheio)localStorage.removeItem('pcMusSincPend');toast(msg,12000);setTimeout(function(){$('mUso').textContent=msg},1500)},
   function(e){var t=String(e&&e.message||e);if(/pasta/.test(t)&&!MUS_PASTA)localStorage.removeItem('pcMusPasta');toast(/pasta/.test(t)?(MUS_PASTA?'O painel ainda não tem acesso a essa pasta do Drive':'O código das músicas não confere. Toque de novo em ☁ Músicas para digitar.'):'Não consegui falar com o Drive agora ('+t+'). Tente de novo.',9000)})
- .then(function(){mSincOn=false;mOcupado=false;$('mSinc').disabled=false;if($('musT'))$('musT').textContent='Músicas';mCarrega()})}
+ .then(function(){mSincOn=false;mOcupado=false;$('mSinc').disabled=false;if($('musT'))$('musT').textContent='Músicas';try{wl&&wl.release()}catch(e){}mCarrega()})}
+// Se a página recarregou no meio da sincronização (central desligou a tela, internet caiu), continua sozinha
+setTimeout(function(){if(localStorage.getItem('pcMusSincPend')&&navigator.onLine&&mPastaId()&&!mSincOn){toast('Continuando a baixar as músicas do Drive…');mSincroniza()}},8000);
 $('mSinc').onclick=mSincroniza;
 // Botão da barra de cima: atualiza as músicas do Drive (a pasta escolhida no player) sem precisar ir em Mídia
 $('musBtn').onclick=function(){if(mSincOn){toast('As músicas já estão atualizando: '+($('musT').textContent||''));return}var ps=mPastaEsc();toast('Atualizando as músicas do Drive'+(ps&&ps!=='~'?' (pasta '+ps+')':' (todas as pastas)')+'…');mSincroniza()};
