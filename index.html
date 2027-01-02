@@ -250,6 +250,17 @@ body.vista2 #hBig{font-size:clamp(54px,min(22vh,11vw),150px)}
 .mhB button{width:clamp(44px,min(12vh,6vw),68px);height:clamp(44px,min(12vh,6vw),68px);border-radius:50%;background:var(--p2);border:1px solid var(--p3);color:var(--tx);font-size:clamp(18px,min(5vh,2.6vw),28px);display:inline-flex;align-items:center;justify-content:center}
 .mhB button.big{width:clamp(60px,min(17vh,8.5vw),96px);height:clamp(60px,min(17vh,8.5vw),96px);background:var(--gold);border-color:var(--gold);color:var(--gtx);font-weight:800;font-size:clamp(24px,min(7vh,3.6vw),40px)}
 .mhB button.on{border-color:var(--gold);background:#3a2f0a}
+/* v28: Tela 4 = música e relógio em cima (igual à Tela 2) e o mapa só satélite embaixo (igual à Tela 3, sem barra) */
+body.mapaHome.vista4:not(.mapaCheio) #v-inicio #home{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:'mus clk' 'map map'}
+body.vista4:not(.mapaCheio) #musCard{display:flex}
+body.vista4 #wxCard,body.vista4 #spdCard,body.vista4 #mMini,body.vista4 #velMapa,body.vista4 #mapaHora{display:none!important}
+body.vista4 #dBig{display:block!important}
+body.vista4 #hBig{font-size:clamp(44px,min(14vh,10vw),130px)}
+body.vista4 #musCard{gap:clamp(4px,1.2vh,10px)}
+body.vista4 #mhN{font-size:clamp(16px,min(4.2vh,2.8vw),32px);-webkit-line-clamp:1}
+body.vista4 .mhB button{width:clamp(40px,min(8vh,5vw),60px);height:clamp(40px,min(8vh,5vw),60px)}
+body.vista4 .mhB button.big{width:clamp(50px,min(11vh,6.5vw),80px);height:clamp(50px,min(11vh,6.5vw),80px);font-size:clamp(22px,min(5vh,3vw),34px)}
+@media (orientation:portrait){body.mapaHome.vista4:not(.mapaCheio) #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.6fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-areas:'clk' 'mus' 'map'}body.vista4 #hBig{font-size:clamp(40px,min(9vh,18vw),100px)}}
 body.mapaHome.vista3 #v-inicio #home{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'map'}
 body.vista3 #clkCard,body.vista3 #wxCard{display:none!important}
 body.vista3 #velMapa{display:none!important}
@@ -389,7 +400,7 @@ body.mTocando.mapaHome #dBig{display:none}
 
     <section id="v-aj" class="view">
       <h2>Ajustes <small class="muted" style="font-size:14px;font-weight:400">versão 26</small></h2>
-      <div class="opt"><div class="l">Tela inicial<small>1: mapa com navegação, relógio e clima. 2: player de música e relógio. 3: só o mapa em satélite, com relógio e aviso de radar.</small></div><div class="seg" data-k="vista"><button data-v="1">1 Mapa</button><button data-v="2">2 Música</button><button data-v="3">3 Só mapa</button></div></div>
+      <div class="opt"><div class="l">Tela inicial<small>1: mapa com navegação, relógio e clima. 2: player de música e relógio. 3: só o mapa em satélite, com relógio e aviso de radar.</small></div><div class="seg" data-k="vista"><button data-v="1">1 Mapa</button><button data-v="2">2 Música</button><button data-v="3">3 Só mapa</button><button data-v="4">4 Música e mapa</button></div></div>
       <div class="opt"><div class="l">Mapa da tela inicial em satélite<small>O Radar &amp; Rota da tela inicial sempre abre no modo satélite.</small></div><div class="sw" data-k="mapaSat"></div></div>
       <div class="opt"><div class="l">Tela dividida<small>Ao abrir outro app no painel, o mapa continua ao lado, como no Android Auto.</small></div><div class="sw" data-k="split"></div></div>
       <div class="opt"><div class="l">Lado do mapa na tela dividida</div><div class="seg" data-k="lado"><button data-v="esq">Esquerda</button><button data-v="dir">Direita</button></div></div>
@@ -570,12 +581,12 @@ $('mRep').onclick=function(){mRepM=(mRepM+1)%3;mEstado();toast(['Sem repetir','R
 ['mMiniAnt','mMiniP','mMiniProx'].forEach(function(id){$(id).addEventListener('click',function(e){e.stopPropagation();if(id==='mMiniP')mPlayPausa();else if(id==='mMiniProx')mProxima(false);else mAnterior()})});
 
 // Opções de tela: 1 = mapa com navegação, relógio e clima; 2 = player de música e relógio; 3 = só o mapa (satélite, sem navegação)
-function vistaAtual(){var v=String(CFG.vista||'1');return /^[123]$/.test(v)?v:'1'}
-function aplicaVista(){var v=vistaAtual(),b=document.body;b.classList.toggle('vista2',v==='2');b.classList.toggle('vista3',v==='3');var t=$('vistaT');if(t)t.textContent='Tela '+v;soMapaIframe()}
-function soMapaIframe(){try{var d=$('frHome').contentDocument;if(!d||!d.documentElement)return;var so=document.body.classList.contains('vista3')&&!document.body.classList.contains('mapaCheio');d.documentElement.classList.toggle('pcSoMapa',so);
+function vistaAtual(){var v=String(CFG.vista||'1');return /^[1234]$/.test(v)?v:'1'}
+function aplicaVista(){var v=vistaAtual(),b=document.body;b.classList.toggle('vista2',v==='2');b.classList.toggle('vista3',v==='3');b.classList.toggle('vista4',v==='4');var t=$('vistaT');if(t)t.textContent='Tela '+v;soMapaIframe()}
+function soMapaIframe(){try{var d=$('frHome').contentDocument;if(!d||!d.documentElement)return;var so=(document.body.classList.contains('vista3')||document.body.classList.contains('vista4'))&&!document.body.classList.contains('mapaCheio');d.documentElement.classList.toggle('pcSoMapa',so);
  if(so){var top=d.getElementById('top');if(top&&top.nextElementSibling){var n=top.parentNode.children;for(var i=0;i<n.length;i++){var e=n[i];if(e.id||e.classList.contains('pcFav'))continue;var r=e.getBoundingClientRect(),tr=top.getBoundingClientRect();if(r.height&&r.top>=tr.bottom-2&&r.top<tr.bottom+70&&r.height<90&&e.querySelector('button'))e.classList.add('pcFav')}}}}catch(e){}}
 setInterval(soMapaIframe,1000);
-$('vistaBtn').onclick=function(){var v=String((+vistaAtual())%3+1);CFG.vista=v;CFG.mapaHome=true;salva();document.body.classList.remove('mapaCheio');if(typeof marcaAjustes==='function')marcaAjustes();homeMapa();toast(['','Tela 1: mapa, relógio e clima','Tela 2: música e relógio','Tela 3: só o mapa'][+v])};
+$('vistaBtn').onclick=function(){var v=String((+vistaAtual())%4+1);CFG.vista=v;CFG.mapaHome=true;salva();document.body.classList.remove('mapaCheio');if(typeof marcaAjustes==='function')marcaAjustes();homeMapa();toast(['','Tela 1: mapa, relógio e clima','Tela 2: música e relógio','Tela 3: só o mapa','Tela 4: música, relógio e mapa'][+v])};
 function mHome(){var f=mFaixas[mAtual],toc=f&&!audM.paused;$('mhN').textContent=f?f.nome:(mFaixas.length?'Toque ▶ para começar':'Nenhuma música no aparelho');$('mhA').textContent=f?(f.artista||''):(mFaixas.length?mFaixas.length+' música(s) guardada(s)':'Adicione em Mídia > Minhas músicas');
  $('mhP').textContent=toc?'❚❚':'▶';$('mhAle').classList.toggle('on',mAleOn);$('mhRep').classList.toggle('on',mRepM>0);$('mhRep').textContent=mRepM===2?'🔂':'🔁';
  var d=audM.duration||0;$('mhT0').textContent=mHora(f?audM.currentTime:0);$('mhT1').textContent=mHora(f?d:0);if(!mhArr)$('mhSeek').value=f&&d?Math.round(audM.currentTime/d*1000):0;
