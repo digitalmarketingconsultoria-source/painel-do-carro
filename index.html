@@ -299,7 +299,7 @@ body.mTocando.mapaHome #dBig{display:none}
       <div id="clima" class="muted">Clima…</div>
       <div id="vel"><b id="velN">--</b><small>km/h</small></div>
       <button id="vistaBtn" class="upb" aria-label="Trocar a tela">▦ <span class="t" id="vistaT">Tela 1</span></button><div id="zBtns"><button id="zMenos" aria-label="Diminuir">A−</button><button id="zMais" aria-label="Aumentar">A+</button></div>
-      <button id="upBtn" class="upb" aria-label="Atualizar">⟳ <span class="t">Atualizar</span></button>
+      <button id="musBtn" class="upb" aria-label="Atualizar as músicas do Drive">☁ <span class="t" id="musT">Músicas</span></button>       <button id="upBtn" class="upb" aria-label="Atualizar">⟳ <span class="t">Atualizar</span></button>
       <button id="fsBtn" class="fsb">⛶ <span class="t">Tela cheia</span></button>
     </header>
 
@@ -595,7 +595,7 @@ function mB64(b64,tipo){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(v
 var mSincOn=false;
 function mSincroniza(){if(mSincOn){toast('A sincronização já está rodando');return}
  if(mOcupado){toast('Espere terminar de guardar as músicas');return}
- var pid=mPastaId();if(!pid){var l=prompt('Cole o link da pasta de músicas do Google Drive');if(!l)return;var m=String(l).match(/[-\w]{25,}/);if(!m){toast('Não reconheci esse link da pasta');return}pid=m[0];localStorage.setItem('pcMusPasta',pid)}
+ var pid=mPastaId();if(!pid){var l=prompt('Digite o código das músicas (6 números). Só precisa na primeira vez.');if(!l)return;l=String(l).trim();var m=l.match(/[-\w]{25,}/)||l.replace(/\D/g,'').match(/^\d{4,8}$/);if(!m){toast('Não reconheci esse código');return}pid=m[0];localStorage.setItem('pcMusPasta',pid)}
  if(!navigator.onLine){toast('Sem internet agora. Sincronize quando a internet estiver ligada.');return}
  mSincOn=true;mOcupado=true;$('mSinc').disabled=true;$('mUso').textContent='Buscando a lista de músicas no Drive…';
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -611,12 +611,14 @@ function mSincroniza(){if(mSincOn){toast('A sincronização já está rodando');
    return mApi('musica=arq&k='+encodeURIComponent(pid)+'&id='+encodeURIComponent(a.id)).then(function(r){
      var b=mB64(r.b64,r.tipo),na=mNomeArt(a.nome),id='m'+Date.now()+'_'+(mSeq++);
      return mTx('readwrite').then(function(st){return new Promise(function(res,rej){st.put({id:id,nome:na.nome,artista:na.artista,tam:a.tam,ordem:base+(a._i||0),blob:b,fid:a.id,pasta:a.pasta||''});st.transaction.oncomplete=res;st.transaction.onerror=st.transaction.onabort=function(){rej(st.transaction.error)}})})
-    }).then(function(){ok++},function(){falha++}).then(function(){feito++;$('mUso').textContent='Baixando do Drive: '+feito+' de '+total+'… '+a.nome;if(feito%10===0)mCarrega();return um()})}
+    }).then(function(){ok++},function(){falha++}).then(function(){feito++;$('mUso').textContent='Baixando do Drive: '+feito+' de '+total+'… '+a.nome;if($('musT'))$('musT').textContent=feito+'/'+total;if(feito%10===0)mCarrega();return um()})}
   return Promise.all([um(),um(),um()])
  }).then(function(){var msg=ok?ok+' música(s) nova(s) baixada(s) do Drive':'Nenhuma música nova no Drive';if(ja)msg+='. '+ja+' já estavam neste aparelho';if(falha)msg+='. '+falha+' não baixaram (tente sincronizar de novo)';toast(msg,9000)},
-  function(e){var t=String(e&&e.message||e);toast(/pasta/.test(t)?'O painel ainda não tem acesso a essa pasta do Drive':'Não consegui falar com o Drive agora ('+t+'). Tente de novo.',9000)})
- .then(function(){mSincOn=false;mOcupado=false;$('mSinc').disabled=false;mCarrega()})}
+  function(e){var t=String(e&&e.message||e);if(/pasta/.test(t)&&!MUS_PASTA)localStorage.removeItem('pcMusPasta');toast(/pasta/.test(t)?(MUS_PASTA?'O painel ainda não tem acesso a essa pasta do Drive':'O código das músicas não confere. Toque de novo em ☁ Músicas para digitar.'):'Não consegui falar com o Drive agora ('+t+'). Tente de novo.',9000)})
+ .then(function(){mSincOn=false;mOcupado=false;$('mSinc').disabled=false;if($('musT'))$('musT').textContent='Músicas';mCarrega()})}
 $('mSinc').onclick=mSincroniza;
+// Botão da barra de cima: atualiza as músicas do Drive (a pasta escolhida no player) sem precisar ir em Mídia
+$('musBtn').onclick=function(){if(mSincOn){toast('As músicas já estão atualizando: '+($('musT').textContent||''));return}var ps=mPastaEsc();toast('Atualizando as músicas do Drive'+(ps&&ps!=='~'?' (pasta '+ps+')':' (todas as pastas)')+'…');mSincroniza()};
 // Pastas do Drive: escolher qual pasta tocar (Todas, ou uma das pastas de dentro da pasta de músicas)
 var mTodas=[];
 function mPastaEsc(){return localStorage.getItem('pcMusPastaSel')||''}
